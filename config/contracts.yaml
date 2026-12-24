@@ -1,0 +1,138 @@
+# =====================================================================
+# PubMed DWH Data Contracts (Single Source of Truth)
+# Used by utils/contract_validator.py to:
+#   1. Generate PySpark StructType schemas dynamically
+#   2. Validate data quality before loading staging -> dwh
+# =====================================================================
+
+datasets:
+  dwh.dim_date:
+    description: Calendar date dimension shared by pub, revised, and completed dates.
+    owner: data-engineering
+    primary_key: [date_key]
+    columns:
+      - {name: date_key, type: integer, nullable: false, unique: true, min: 19000101, description: Date key in YYYYMMDD format.}
+      - {name: full_date, type: date, nullable: true, description: Full calendar date when year/month/day exist.}
+      - {name: year, type: smallint, nullable: false, min: 1800, max: 2100, description: Calendar year.}
+      - {name: quarter, type: smallint, nullable: true, allowed: [1, 2, 3, 4], description: Calendar quarter (1-4).}
+      - {name: month, type: smallint, nullable: true, min: 1, max: 12, description: Calendar month (1-12).}
+      - {name: month_name, type: text, nullable: true, description: English month name.}
+      - {name: day, type: smallint, nullable: true, min: 1, max: 31, description: Day of month (1-31).}
+
+  dwh.dim_journal:
+    description: Unique journals indexed by NLM unique identifier.
+    owner: data-engineering
+    primary_key: [nlm_unique_id]
+    columns:
+      - {name: nlm_unique_id, type: text, nullable: false, unique: true, description: NLM unique journal identifier.}
+      - {name: title, type: text, nullable: false, description: Full journal title.}
+      - {name: iso_abbrev, type: text, nullable: true, description: ISO journal abbreviation.}
+      - {name: medline_ta, type: text, nullable: true, description: MEDLINE title abbreviation.}
+      - {name: issn_electronic, type: text, nullable: true, description: Electronic ISSN.}
+      - {name: issn_print, type: text, nullable: true, description: Print ISSN.}
+      - {name: country, type: text, nullable: true, description: Country of publication.}
+
+  dwh.dim_author:
+    description: Distinct individual authors and collective/organization authors.
+    owner: data-engineering
+    primary_key: [author_key]
+    columns:
+      - {name: author_key, type: text, nullable: false, unique: true, description: Deterministic key (ORCID or name hash).}
+      - {name: orcid, type: text, nullable: true, description: ORCID identifier when available.}
+      - {name: last_name, type: text, nullable: true, description: Author family name.}
+      - {name: fore_name, type: text, nullable: true, description: Author given name.}
+      - {name: initials, type: text, nullable: true, description: Author initials.}
+      - {name: collective_name, type: text, nullable: true, description: Organization/consortium name when collective author.}
+
+  dwh.dim_mesh:
+    description: NLM MeSH descriptor dictionary.
+    owner: data-engineering
+    primary_key: [descriptor_ui]
+    columns:
+      - {name: descriptor_ui, type: text, nullable: false, unique: true, description: MeSH descriptor UI (e.g. D006801).}
+      - {name: descriptor_name, type: text, nullable: false, description: MeSH descriptor name (e.g. Humans).}
+
+  dwh.dim_pub_type:
+    description: NLM publication types dictionary.
+    owner: data-engineering
+    primary_key: [pub_type_ui]
+    columns:
+      - {name: pub_type_ui, type: text, nullable: false, unique: true, description: Publication type UI (e.g. D016428).}
+      - {name: pub_type, type: text, nullable: false, description: Publication type label (e.g. Journal Article).}
+
+  dwh.dim_keyword:
+    description: Normalized author-supplied keywords.
+    owner: data-engineering
+    primary_key: [keyword_key]
+    columns:
+      - {name: keyword_key, type: text, nullable: false, unique: true, description: Deterministic normalized keyword key.}
+      - {name: keyword, type: text, nullable: false, description: Original keyword text.}
+
+  dwh.fact_publications:
+    description: One row per PubMed article.
+    owner: data-engineering
+    primary_key: [pmid]
+    columns:
+      - {name: pmid, type: bigint, nullable: false, unique: true, min: 1, description: PubMed unique identifier.}
+      - {name: nlm_unique_id, type: text, nullable: true, description: FK to dwh.dim_journal.}
+      - {name: pub_date_key, type: integer, nullable: true, description: FK to dwh.dim_date (publication date).}
+      - {name: revised_date_key, type: integer, nullable: true, description: FK to dwh.dim_date (date revised).}
+      - {name: completed_date_key, type: integer, nullable: true, description: FK to dwh.dim_date (date completed).}
+      - {name: title, type: text, nullable: true, description: Article title (flattened inline markup).}
+      - {name: doi, type: text, nullable: true, description: Digital Object Identifier.}
+      - {name: pmc, type: text, nullable: true, description: PubMed Central ID.}
+      - {name: pii, type: text, nullable: true, description: Publisher Item Identifier.}
+      - {name: language, type: text, nullable: true, description: Three-letter ISO language code (e.g. eng).}
+      - {name: pub_status, type: text, nullable: true, description: "Publication status (e.g. aheadofprint, ppublish, epublish)."}
+      - {name: volume, type: text, nullable: true, description: Journal volume.}
+      - {name: issue, type: text, nullable: true, description: Journal issue.}
+      - {name: pages, type: text, nullable: true, description: Pagination string (MedlinePgn).}
+      - {name: date_revised, type: date, nullable: true, description: Source revision date used for upsert ordering.}
+      - {name: source_file, type: text, nullable: false, description: Source .xml.gz filename.}
+
+  dwh.publication_texts:
+    description: Heavy 1:1 text fields separated from fact_publications for fast Tableau extracts.
+    owner: data-engineering
+    primary_key: [pmid]
+    columns:
+      - {name: pmid, type: bigint, nullable: false, unique: true, min: 1, description: FK to dwh.fact_publications.}
+      - {name: abstract, type: text, nullable: true, description: Full abstract text (structured labels preserved).}
+      - {name: coi_statement, type: text, nullable: true, description: Conflict of interest statement.}
+      - {name: row_hash, type: text, nullable: true, description: Hash of abstract and coi_statement to skip unchanged rewrites.}
+
+  dwh.bridge_pub_author:
+    description: Many-to-many link between articles and authors.
+    owner: data-engineering
+    primary_key: [pmid, author_order]
+    columns:
+      - {name: pmid, type: bigint, nullable: false, min: 1, description: FK to dwh.fact_publications.}
+      - {name: author_key, type: text, nullable: false, description: FK to dwh.dim_author.}
+      - {name: author_order, type: smallint, nullable: false, min: 1, description: 1-based author position in article.}
+      - {name: affiliation, type: text, nullable: true, description: Author affiliation text for this article.}
+
+  dwh.bridge_pub_mesh:
+    description: Many-to-many link between articles and MeSH headings.
+    owner: data-engineering
+    primary_key: [pmid, descriptor_ui, qualifier_ui]
+    columns:
+      - {name: pmid, type: bigint, nullable: false, min: 1, description: FK to dwh.fact_publications.}
+      - {name: descriptor_ui, type: text, nullable: false, description: FK to dwh.dim_mesh.}
+      - {name: qualifier_ui, type: text, nullable: false, description: "Qualifier UI, or empty string '' when absent."}
+      - {name: qualifier_name, type: text, nullable: true, description: MeSH qualifier name.}
+      - {name: is_major_topic, type: boolean, nullable: false, description: Whether descriptor or qualifier is a major topic.}
+
+  dwh.bridge_pub_type:
+    description: Many-to-many link between articles and publication types.
+    owner: data-engineering
+    primary_key: [pmid, pub_type_ui]
+    columns:
+      - {name: pmid, type: bigint, nullable: false, min: 1, description: FK to dwh.fact_publications.}
+      - {name: pub_type_ui, type: text, nullable: false, description: FK to dwh.dim_pub_type.}
+
+  dwh.bridge_pub_keyword:
+    description: Many-to-many link between articles and keywords.
+    owner: data-engineering
+    primary_key: [pmid, keyword_key]
+    columns:
+      - {name: pmid, type: bigint, nullable: false, min: 1, description: FK to dwh.fact_publications.}
+      - {name: keyword_key, type: text, nullable: false, description: FK to dwh.dim_keyword.}

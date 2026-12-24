@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 560" width="1180" height="560" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="dotGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#E2E8F0"/>
+    </pattern>
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#64748B"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1180" height="560" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1180" height="560" fill="url(#dotGrid)"/>
+
+  <!-- 4 vertical dashed columns -->
+  <rect x="24" y="32" width="220" height="462" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
+  <text x="134" y="56" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">01 / Giám sát (metadata)</text>
+
+  <rect x="270" y="32" width="218" height="462" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
+  <text x="379" y="56" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">02 / Bảng chiều lõi</text>
+
+  <rect x="514" y="32" width="234" height="462" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
+  <text x="631" y="56" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">03 / Bảng sự kiện &amp; văn bản (1:1)</text>
+
+  <rect x="774" y="32" width="382" height="462" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
+  <text x="965" y="56" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">04 / Bảng cầu nối (N–N) &amp; Bảng chiều</text>
+
+  <!-- Col 1: metadata -->
+  <g transform="translate(42, 118)">
+    <rect width="184" height="90" rx="8" fill="#F1F5F9" stroke="#64748B" stroke-width="1.4"/>
+    <text x="14" y="25" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1E293B">etl_runs</text>
+    <line x1="12" y1="33" x2="172" y2="33" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="14" y="49" font-size="9.5" fill="#1E293B">PK  run_id (BIGSERIAL)</text>
+    <text x="14" y="64" font-size="9.5" fill="#475569">mode · target · status</text>
+    <text x="14" y="79" font-size="9.5" fill="#475569">total_articles · total_rows</text>
+  </g>
+  <g transform="translate(42, 246)">
+    <rect width="184" height="90" rx="8" fill="#F1F5F9" stroke="#64748B" stroke-width="1.4"/>
+    <text x="14" y="25" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1E293B">etl_file_log</text>
+    <line x1="12" y1="33" x2="172" y2="33" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="14" y="49" font-size="9.5" fill="#1E293B">PK  file_name (TEXT)</text>
+    <text x="14" y="64" font-size="9.5" fill="#7C3AED">FK  last_run_id → etl_runs</text>
+    <text x="14" y="79" font-size="9.5" fill="#475569">md5 · max_date_revised</text>
+  </g>
+  <line x1="134" y1="208" x2="134" y2="243" stroke="#64748B" stroke-width="1.4" marker-end="url(#arrSlate)"/>
+
+  <!-- Col 2: Core Dims -->
+  <g transform="translate(288, 118)">
+    <rect width="182" height="90" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="14" y="25" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1E293B">dim_date</text>
+    <line x1="12" y1="33" x2="170" y2="33" stroke="#DDD6FE" stroke-width="1"/>
+    <text x="14" y="49" font-size="9.5" fill="#1E293B">PK  date_key (INT)</text>
+    <text x="14" y="64" font-size="9.5" fill="#64748B">full_date · year · quarter</text>
+    <text x="14" y="79" font-size="9.5" fill="#64748B">month · month_name · day</text>
+  </g>
+  <g transform="translate(288, 246)">
+    <rect width="182" height="90" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="14" y="25" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1E293B">dim_journal</text>
+    <line x1="12" y1="33" x2="170" y2="33" stroke="#DDD6FE" stroke-width="1"/>
+    <text x="14" y="49" font-size="9.5" fill="#1E293B">PK  nlm_unique_id (TEXT)</text>
+    <text x="14" y="64" font-size="9.5" fill="#64748B">title · iso_abbrev · medline_ta</text>
+    <text x="14" y="79" font-size="9.5" fill="#64748B">issn_e · issn_p · country</text>
+  </g>
+
+  <!-- Col 3: Fact & Text -->
+  <g transform="translate(532, 118)">
+    <rect width="198" height="158" rx="8" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.8"/>
+    <text x="14" y="27" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#164E63">fact_publications</text>
+    <line x1="12" y1="36" x2="186" y2="36" stroke="#A5F3FC" stroke-width="1"/>
+    <text x="14" y="53" font-size="9.5" font-weight="700" fill="#1E293B">PK  pmid (BIGINT)</text>
+    <text x="14" y="68" font-size="9.5" fill="#0E7490">FK  nlm_unique_id</text>
+    <text x="14" y="83" font-size="9.5" fill="#0E7490">FK  pub / revised / completed</text>
+    <line x1="12" y1="93" x2="186" y2="93" stroke="#CFFAFE" stroke-width="1"/>
+    <text x="14" y="109" font-size="9.5" fill="#475569">title · doi · pmc · pii · lang</text>
+    <text x="14" y="124" font-size="9.5" fill="#475569">pub_status · vol · issue · pages</text>
+    <text x="14" y="139" font-size="9.5" fill="#475569">date_revised · source_file</text>
+    <text x="14" y="151" font-size="9" fill="#94A3B8">updated_at</text>
+  </g>
+
+  <g transform="translate(532, 314)">
+    <rect width="198" height="92" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="14" y="25" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1E293B">publication_texts</text>
+    <line x1="12" y1="33" x2="186" y2="33" stroke="#DDD6FE" stroke-width="1"/>
+    <text x="14" y="49" font-size="9.5" fill="#1E293B">PK/FK  pmid (CASCADE)</text>
+    <text x="14" y="64" font-size="9.5" fill="#64748B">abstract · coi_statement</text>
+    <text x="14" y="79" font-size="9.5" fill="#64748B">row_hash (SHA-256)</text>
+  </g>
+  <line x1="631" y1="276" x2="631" y2="314" stroke="#64748B" stroke-width="1.5"/>
+
+  <!-- Col 4: Bridges + Dims -->
+  <g transform="translate(792, 86)">
+    <rect width="164" height="80" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+    <text x="12" y="23" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#064E3B">bridge_pub_author</text>
+    <text x="12" y="41" font-size="9" fill="#1E293B">PK (pmid, author_order)</text>
+    <text x="12" y="56" font-size="9" fill="#047857">FK pmid · author_key</text>
+    <text x="12" y="70" font-size="9" fill="#475569">affiliation</text>
+  </g>
+  <g transform="translate(978, 86)">
+    <rect width="160" height="80" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.4"/>
+    <text x="12" y="23" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#1E293B">dim_author</text>
+    <text x="12" y="41" font-size="9" fill="#1E293B">PK author_key</text>
+    <text x="12" y="56" font-size="9" fill="#64748B">orcid · last · fore</text>
+    <text x="12" y="70" font-size="9" fill="#64748B">initials · collective</text>
+  </g>
+
+  <g transform="translate(792, 186)">
+    <rect width="164" height="80" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+    <text x="12" y="23" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#064E3B">bridge_pub_mesh</text>
+    <text x="12" y="41" font-size="9" fill="#1E293B">PK (pmid, desc, qual)</text>
+    <text x="12" y="56" font-size="9" fill="#047857">FK pmid · descriptor_ui</text>
+    <text x="12" y="70" font-size="9" fill="#475569">qualifier · is_major</text>
+  </g>
+  <g transform="translate(978, 186)">
+    <rect width="160" height="80" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.4"/>
+    <text x="12" y="23" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#1E293B">dim_mesh</text>
+    <text x="12" y="43" font-size="9" fill="#1E293B">PK descriptor_ui</text>
+    <text x="12" y="60" font-size="9" fill="#64748B">descriptor_name</text>
+  </g>
+
+  <g transform="translate(792, 286)">
+    <rect width="164" height="72" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+    <text x="12" y="23" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#064E3B">bridge_pub_type</text>
+    <text x="12" y="42" font-size="9" fill="#1E293B">PK (pmid, pub_type_ui)</text>
+    <text x="12" y="57" font-size="9" fill="#047857">FK pmid · pub_type_ui</text>
+  </g>
+  <g transform="translate(978, 286)">
+    <rect width="160" height="72" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.4"/>
+    <text x="12" y="23" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#1E293B">dim_pub_type</text>
+    <text x="12" y="42" font-size="9" fill="#1E293B">PK pub_type_ui</text>
+    <text x="12" y="57" font-size="9" fill="#64748B">pub_type</text>
+  </g>
+
+  <g transform="translate(792, 378)">
+    <rect width="164" height="72" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+    <text x="12" y="23" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#064E3B">bridge_pub_keyword</text>
+    <text x="12" y="42" font-size="9" fill="#1E293B">PK (pmid, keyword_key)</text>
+    <text x="12" y="57" font-size="9" fill="#047857">FK pmid · keyword_key</text>
+  </g>
+  <g transform="translate(978, 378)">
+    <rect width="160" height="72" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.4"/>
+    <text x="12" y="23" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="#1E293B">dim_keyword</text>
+    <text x="12" y="42" font-size="9" fill="#1E293B">PK keyword_key</text>
+    <text x="12" y="57" font-size="9" fill="#64748B">keyword</text>
+  </g>
+
+  <!-- Relations -->
+  <path d="M 470 163 H 502 V 184 H 529" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
+  <path d="M 470 291 H 502 V 214 H 529" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
+
+  <path d="M 730 164 H 762 V 126 H 792" fill="none" stroke="#64748B" stroke-width="1.4"/>
+  <path d="M 730 186 H 762 V 226 H 792" fill="none" stroke="#64748B" stroke-width="1.4"/>
+  <path d="M 730 208 H 762 V 322 H 792" fill="none" stroke="#64748B" stroke-width="1.4"/>
+  <path d="M 730 230 H 762 V 414 H 792" fill="none" stroke="#64748B" stroke-width="1.4"/>
+
+  <line x1="956" y1="126" x2="978" y2="126" stroke="#64748B" stroke-width="1.4"/>
+  <line x1="956" y1="226" x2="978" y2="226" stroke="#64748B" stroke-width="1.4"/>
+  <line x1="956" y1="322" x2="978" y2="322" stroke="#64748B" stroke-width="1.4"/>
+  <line x1="956" y1="414" x2="978" y2="414" stroke="#64748B" stroke-width="1.4"/>
+
+  <!-- Legend -->
+  <g transform="translate(24, 524)">
+    <text x="0" y="0" font-size="11.5" font-weight="700" fill="#1E293B">Chú thích</text>
+    <rect x="68" y="-11" width="16" height="14" rx="3" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.3"/>
+    <text x="90" y="0" font-size="10.5" fill="#475569">bảng sự kiện (Fact)</text>
+    <rect x="214" y="-11" width="16" height="14" rx="3" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.3"/>
+    <text x="236" y="0" font-size="10.5" fill="#475569">bảng chiều / văn bản</text>
+    <rect x="374" y="-11" width="16" height="14" rx="3" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
+    <text x="396" y="0" font-size="10.5" fill="#475569">bảng cầu nối (ON DELETE CASCADE)</text>
+    <rect x="608" y="-11" width="16" height="14" rx="3" fill="#F1F5F9" stroke="#64748B" stroke-width="1.3"/>
+    <text x="630" y="0" font-size="10.5" fill="#475569">bảng giám sát</text>
+  </g>
+</svg>

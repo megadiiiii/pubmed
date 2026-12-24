@@ -1,0 +1,68 @@
+paths:
+  baseline_dir: data/baseline
+  update_dir: data/updatefiles
+  staging_dir: data/staging
+  quarantine_dir: data/quarantine
+  logs_dir: logs
+  jdbc_jar: jars/postgresql-42.7.15.jar
+
+db:
+  dialect: postgresql
+  jdbc_driver: org.postgresql.Driver
+  jdbc_url_params: "?reWriteBatchedInserts=true"
+  schemas:
+    metadata: metadata
+    staging: staging
+    dwh: dwh
+  merge:
+    upsert_dims:
+      - dim_journal
+      - dim_author
+      - dim_mesh
+      - dim_pub_type
+    insert_only_dims:
+      - dim_date
+      - dim_keyword
+    fact_table: fact_publications
+    text_table: publication_texts
+    key_col: pmid
+    date_col: date_revised
+    hash_col: row_hash
+    updated_col: updated_at
+  indexes:
+    - {name: idx_fact_pub_date, table: fact_publications, columns: [pub_date_key]}
+    - {name: idx_fact_journal, table: fact_publications, columns: [nlm_unique_id]}
+    - {name: idx_fact_updated_at, table: fact_publications, columns: [updated_at]}
+    - {name: idx_bridge_author_key, table: bridge_pub_author, columns: [author_key]}
+    - {name: idx_bridge_mesh_ui, table: bridge_pub_mesh, columns: [descriptor_ui]}
+    - {name: idx_bridge_pubtype_ui, table: bridge_pub_type, columns: [pub_type_ui]}
+    - {name: idx_bridge_keyword_key, table: bridge_pub_keyword, columns: [keyword_key]}
+  tuning:
+    staging_unlogged: true
+    truncate_on_full: true
+    synchronous_commit: "off"
+    work_mem: "256MB"
+    maintenance_work_mem: "512MB"
+
+spark:
+  app_name: pubmed_etl
+  master: local[*]
+  driver_memory: 4g
+  executor_memory: 4g
+  shuffle_partitions: 8
+  event_log_enabled: true
+  event_log_dir: logs/spark-events
+
+etl:
+  batch_size: 10000
+  jdbc_partitions: 0
+  batch_files: 10
+  extract_workers: 4
+  max_retries: 3
+  retry_delay_s: 5
+  log_interval_rows: 10000
+  md5_chunk_size: 1048576
+  xml_suffix: .xml.gz
+  parquet_suffix: .parquet
+  parquet_tmp_suffix: .parquet.tmp
+  parquet_compression: snappy

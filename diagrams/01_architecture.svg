@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 440" width="1160" height="440" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="dotGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#E2E8F0"/>
+    </pattern>
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#7C3AED"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1160" height="440" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1160" height="440" fill="url(#dotGrid)"/>
+
+  <!-- 5 vertical dashed columns -->
+  <rect x="28" y="34" width="184" height="330" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
+  <text x="120" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">01 / Nguồn dữ liệu</text>
+
+  <rect x="244" y="34" width="204" height="330" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
+  <text x="346" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">02 / Extract &amp; Staging</text>
+
+  <rect x="480" y="34" width="204" height="330" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
+  <text x="582" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">03 / Transform (Docker)</text>
+
+  <rect x="716" y="34" width="212" height="330" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
+  <text x="822" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">04 / Load &amp; DWH</text>
+
+  <rect x="960" y="34" width="172" height="330" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
+  <text x="1046" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">05 / Trực quan hóa</text>
+
+  <!-- Col 1: PubMed XML -->
+  <g transform="translate(46, 130)">
+    <rect width="148" height="84" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+    <!-- XML file icon -->
+    <g transform="translate(59, 10)">
+      <path d="M5 0 H21 L27 6 V28 H5 Z" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M21 0 V6 H27" fill="none" stroke="#7C3AED" stroke-width="1.4"/>
+      <text x="16" y="21" text-anchor="middle" font-family="Consolas, monospace" font-size="8.5" font-weight="700" fill="#6D28D9">&lt;/&gt;</text>
+    </g>
+    <text x="74" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">PubMed XML</text>
+    <text x="74" y="71" text-anchor="middle" font-size="9.5" fill="#64748B">.xml.gz (baseline · update)</text>
+  </g>
+
+  <!-- Col 2: Python lxml -->
+  <g transform="translate(262, 86)">
+    <rect width="168" height="84" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+    <!-- Python logo (blue + yellow simplified snakes) -->
+    <g transform="translate(70, 10)">
+      <path d="M13.5 1C7.5 1 7.9 3.6 7.9 3.6V6.3H13.7V7.1H5.6C5.6 7.1 2 6.7 2 12.6C2 18.5 5.1 18.3 5.1 18.3H7V15.4C7 15.4 6.9 12.3 10.1 12.3H15.8C15.8 12.3 18.8 12.4 18.8 9.4V4.5C18.8 4.5 19.3 1 13.5 1Z" fill="#3776AB"/>
+      <circle cx="10.8" cy="3.8" r="1" fill="#FFFFFF"/>
+      <path d="M14.5 27C20.5 27 20.1 24.4 20.1 24.4V21.7H14.3V20.9H22.4C22.4 20.9 26 21.3 26 15.4C26 9.5 22.9 9.7 22.9 9.7H21V12.6C21 12.6 21.1 15.7 17.9 15.7H12.2C12.2 15.7 9.2 15.6 9.2 18.6V23.5C9.2 23.5 8.7 27 14.5 27Z" fill="#FFD43B"/>
+      <circle cx="17.2" cy="24.2" r="1" fill="#FFFFFF"/>
+    </g>
+    <text x="84" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#064E3B">Python · lxml</text>
+    <text x="84" y="71" text-anchor="middle" font-size="9.5" fill="#047857">Đọc luồng XML · đa tiến trình</text>
+  </g>
+
+  <!-- Col 2: Parquet Staging -->
+  <g transform="translate(262, 198)">
+    <rect width="168" height="84" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+    <!-- Apache Parquet columnar icon -->
+    <g transform="translate(68, 12)">
+      <rect x="0" y="0" width="8" height="24" rx="1.5" fill="#50ABF1"/>
+      <rect x="11" y="0" width="8" height="24" rx="1.5" fill="#2563EB"/>
+      <rect x="22" y="0" width="8" height="24" rx="1.5" fill="#7C3AED"/>
+      <line x1="-2" y1="8" x2="32" y2="8" stroke="#FFFFFF" stroke-width="1.4"/>
+      <line x1="-2" y1="16" x2="32" y2="16" stroke="#FFFFFF" stroke-width="1.4"/>
+    </g>
+    <text x="84" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">Parquet Staging</text>
+    <text x="84" y="71" text-anchor="middle" font-size="9.5" fill="#64748B">Định dạng cột · Snappy</text>
+  </g>
+
+  <!-- Col 3: PySpark + Docker -->
+  <g transform="translate(498, 130)">
+    <rect width="168" height="84" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+    <!-- Apache Spark star (sleek stylized orange mark) + Docker whale -->
+    <g transform="translate(56, 8)">
+      <!-- Apache Spark asymmetric curved 5-ray star -->
+      <path d="M17.5 1.5 L20.2 10.6 L28.5 7.4 L22.2 14.5 L27.6 22.8 L18.4 18.8 L13.8 27.5 L12.8 17.8 L3.2 15.2 L12.2 10.8 Z" fill="#E25A1C"/>
+      <path d="M17.5 8.5 L18.9 12.9 L23 11.4 L19.8 14.8 L22.2 18.8 L17.9 16.9 L15.6 21.1 L15.1 16.4 L10.7 15.2 L15 13.1 Z" fill="#FFFFFF" opacity="0.28"/>
+      <!-- Docker whale silhouette -->
+      <g transform="translate(32, 8)">
+        <rect x="3" y="8" width="4" height="3.5" rx="0.5" fill="#2496ED"/>
+        <rect x="8" y="8" width="4" height="3.5" rx="0.5" fill="#2496ED"/>
+        <rect x="13" y="8" width="4" height="3.5" rx="0.5" fill="#2496ED"/>
+        <rect x="8" y="3.8" width="4" height="3.5" rx="0.5" fill="#2496ED"/>
+        <rect x="13" y="3.8" width="4" height="3.5" rx="0.5" fill="#2496ED"/>
+        <rect x="13" y="-0.4" width="4" height="3.5" rx="0.5" fill="#2496ED"/>
+        <path d="M0 12.5 H22 C24 12.5 25.5 10.8 26.2 9.5 C27.2 10.2 27.5 11.8 26.5 13 C27.8 12.8 28.8 13.2 29.2 13.8 C27.5 15.4 25.5 15.3 24.4 15.2 C22.5 19.2 17.5 21 12 21 C5 21 0.5 17.8 0 12.5 Z" fill="#2496ED"/>
+      </g>
+    </g>
+    <text x="84" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#064E3B">PySpark · Docker</text>
+    <text x="84" y="71" text-anchor="middle" font-size="9.5" fill="#047857">Chuẩn hóa · Kiểm định · Dedup</text>
+  </g>
+
+  <!-- Col 4: PostgreSQL staging.* -->
+  <g transform="translate(734, 82)">
+    <rect width="176" height="68" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.4"/>
+    <text x="88" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">staging.*</text>
+    <text x="88" y="48" text-anchor="middle" font-size="9.5" fill="#64748B">Bảng tạm nhận JDBC</text>
+  </g>
+
+  <!-- Col 4: PostgreSQL dwh.* -->
+  <g transform="translate(734, 172)">
+    <rect width="176" height="84" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.7"/>
+    <!-- PostgreSQL stacked DB logo -->
+    <g transform="translate(74, 9)">
+      <ellipse cx="14" cy="5.5" rx="12" ry="4.5" fill="#93C5FD" stroke="#336791" stroke-width="1.4"/>
+      <path d="M2 5.5 V19.5 C2 22 26 22 26 19.5 V5.5" fill="#336791" stroke="#336791" stroke-width="1.2"/>
+      <path d="M2 12.5 C2 15 26 15 26 12.5" fill="none" stroke="#DBEAFE" stroke-width="1.2"/>
+      <ellipse cx="14" cy="5.5" rx="12" ry="4.5" fill="#60A5FA" stroke="#336791" stroke-width="1.2"/>
+    </g>
+    <text x="88" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">PostgreSQL (dwh.*)</text>
+    <text x="88" y="71" text-anchor="middle" font-size="9.5" fill="#64748B">6 Dim · 1 Fact · 1 Text · 4 Bridge</text>
+  </g>
+
+  <!-- Col 4: metadata.* -->
+  <g transform="translate(734, 278)">
+    <rect width="176" height="64" rx="8" fill="#F1F5F9" stroke="#64748B" stroke-width="1.4"/>
+    <text x="88" y="28" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">metadata.*</text>
+    <text x="88" y="46" text-anchor="middle" font-size="9.5" fill="#475569">etl_runs · etl_file_log</text>
+  </g>
+
+  <!-- Col 5: Tableau -->
+  <g transform="translate(978, 172)">
+    <rect width="136" height="84" rx="8" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.5"/>
+    <!-- Tableau multi-cross logo -->
+    <g transform="translate(52, 8)">
+      <!-- Center orange plus -->
+      <path d="M16 7 V19 M10 13 H22" stroke="#E97627" stroke-width="2.6" stroke-linecap="square"/>
+      <!-- Top blue plus -->
+      <path d="M16 0 V6 M13 3 H19" stroke="#4E79A7" stroke-width="1.8"/>
+      <!-- Bottom teal plus -->
+      <path d="M16 20 V26 M13 23 H19" stroke="#59A14F" stroke-width="1.8"/>
+      <!-- Left red plus -->
+      <path d="M5 10 V16 M2 13 H8" stroke="#E15759" stroke-width="1.8"/>
+      <!-- Right cyan plus -->
+      <path d="M27 10 V16 M24 13 H30" stroke="#76B7B2" stroke-width="1.8"/>
+      <!-- Corner micro pluses -->
+      <path d="M7 3 V7 M5 5 H9" stroke="#EDC948" stroke-width="1.4"/>
+      <path d="M25 3 V7 M23 5 H27" stroke="#B07AA1" stroke-width="1.4"/>
+      <path d="M7 19 V23 M5 21 H9" stroke="#4E79A7" stroke-width="1.4"/>
+      <path d="M25 19 V23 M23 21 H27" stroke="#E15759" stroke-width="1.4"/>
+    </g>
+    <text x="68" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#164E63">Tableau</text>
+    <text x="68" y="71" text-anchor="middle" font-size="9.5" fill="#0E7490">Dashboard &amp; KPI</text>
+  </g>
+
+  <!-- Connectors -->
+  <path d="M 194 172 H 226 V 128 H 259" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrSlate)"/>
+  <line x1="346" y1="170" x2="346" y2="195" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrSlate)"/>
+  <path d="M 430 240 H 462 V 172 H 495" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrSlate)"/>
+  <path d="M 666 172 H 698 V 116 H 731" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrSlate)"/>
+  <line x1="822" y1="150" x2="822" y2="169" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrSlate)"/>
+  <line x1="910" y1="214" x2="975" y2="214" stroke="#0D9488" stroke-width="2" marker-end="url(#arrTeal)"/>
+
+  <path d="M 430 128 H 450 V 330 H 731" fill="none" stroke="#7C3AED" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arrPurple)"/>
+  <path d="M 582 214 V 310 H 731" fill="none" stroke="#7C3AED" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrPurple)"/>
+  <text x="656" y="302" text-anchor="middle" font-size="9.5" fill="#7C3AED">ghi nhận trạng thái</text>
+
+  <!-- Legend -->
+  <g transform="translate(28, 398)">
+    <text x="0" y="0" font-size="11" font-weight="700" fill="#1E293B">Chú thích</text>
+    <line x1="72" y1="-4" x2="104" y2="-4" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrSlate)"/>
+    <text x="114" y="0" font-size="10" fill="#475569">luồng dữ liệu ETL</text>
+    <line x1="234" y1="-4" x2="266" y2="-4" stroke="#0D9488" stroke-width="2" marker-end="url(#arrTeal)"/>
+    <text x="276" y="0" font-size="10" fill="#475569">phục vụ BI</text>
+    <line x1="364" y1="-4" x2="396" y2="-4" stroke="#7C3AED" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrPurple)"/>
+    <text x="406" y="0" font-size="10" fill="#475569">metadata theo dõi</text>
+    <rect x="526" y="-11" width="14" height="12" rx="3" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="546" y="0" font-size="10" fill="#475569">tầng xử lý</text>
+    <rect x="626" y="-11" width="14" height="12" rx="3" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.2"/>
+    <text x="646" y="0" font-size="10" fill="#475569">tầng lưu trữ</text>
+  </g>
+</svg>

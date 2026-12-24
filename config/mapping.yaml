@@ -1,0 +1,165 @@
+# =====================================================================
+# PubMed XML -> DWH Column Mapping
+# Verified against data/updatefiles/pubmed26n1334.xml.gz via scout.py
+# Paths are relative to <PubmedArticle> (except delete_root).
+# =====================================================================
+
+xml:
+  article_root: PubmedArticle
+  delete_root: DeleteCitation
+  delete_pmid: PMID
+
+# Fields that may contain inline tags (<i>, <sup>, <sub>, MathML).
+# Parser MUST extract using "".join(elem.itertext()) instead of elem.text.
+rich_text_tags:
+  - ArticleTitle
+  - AbstractText
+  - Keyword
+  - CoiStatement
+
+# Parsing rules & formatting constants (zero hardcoding in parser)
+rules:
+  year_min: 1800
+  year_max: 2100
+  year_regex: "\\b(1[89]\\d{2}|20\\d{2})\\b"
+  orcid_regex: "\\d{4}-\\d{4}-\\d{4}-\\d{3}[0-9X]"
+  hash_length: 32
+  hash_separator: "\x1f"
+  orcid_prefix: "orcid:"
+  hash_prefix: "h:"
+  affiliation_separator: " | "
+  abstract_separator: "\n"
+  major_flag_value: "Y"
+  empty_qualifier_ui: ""
+  month_map:
+    jan: 1
+    feb: 2
+    mar: 3
+    apr: 4
+    may: 5
+    jun: 6
+    jul: 7
+    aug: 8
+    sep: 9
+    oct: 10
+    nov: 11
+    dec: 12
+
+# Staging bucket layout produced by extract.py
+tables:
+  single_row:
+    - fact_publications
+    - publication_texts
+    - dim_journal
+  list_rows:
+    - dim_author
+    - bridge_pub_author
+    - dim_mesh
+    - bridge_pub_mesh
+    - dim_pub_type
+    - bridge_pub_type
+    - dim_keyword
+    - bridge_pub_keyword
+  delete_table: deletes
+
+# ---------------------------------------------------------------------
+# 1. Scalar fields -> dwh.fact_publications
+# ---------------------------------------------------------------------
+fact_publications:
+  pmid: MedlineCitation/PMID
+  fields:
+    nlm_unique_id: MedlineCitation/MedlineJournalInfo/NlmUniqueID
+    title: MedlineCitation/Article/ArticleTitle
+    language: MedlineCitation/Article/Language
+    pub_status: PubmedData/PublicationStatus
+    volume: MedlineCitation/Article/Journal/JournalIssue/Volume
+    issue: MedlineCitation/Article/Journal/JournalIssue/Issue
+    pages: MedlineCitation/Article/Pagination/MedlinePgn
+  rich_fields:
+    - title
+
+  # PubmedData/ArticleIdList/ArticleId[@IdType="..."]
+  article_ids:
+    xpath: PubmedData/ArticleIdList/ArticleId
+    attr: IdType
+    map:
+      doi: doi
+      pmc: pmc
+      pii: pii
+
+  # Date blocks (parser combines year/month/day -> date_key YYYYMMDD & DATE)
+  dates:
+    pub_date:
+      year: MedlineCitation/Article/Journal/JournalIssue/PubDate/Year
+      month: MedlineCitation/Article/Journal/JournalIssue/PubDate/Month
+      day: MedlineCitation/Article/Journal/JournalIssue/PubDate/Day
+      fallback_year: MedlineCitation/Article/Journal/JournalIssue/PubDate/MedlineDate
+    date_revised:
+      year: MedlineCitation/DateRevised/Year
+      month: MedlineCitation/DateRevised/Month
+      day: MedlineCitation/DateRevised/Day
+    date_completed:
+      year: MedlineCitation/DateCompleted/Year
+      month: MedlineCitation/DateCompleted/Month
+      day: MedlineCitation/DateCompleted/Day
+
+# ---------------------------------------------------------------------
+# 2. Heavy text fields -> dwh.publication_texts (1:1 with fact)
+# ---------------------------------------------------------------------
+publication_texts:
+  abstract_xpath: MedlineCitation/Article/Abstract/AbstractText
+  abstract_label_attr: Label
+  coi_statement: MedlineCitation/CoiStatement
+
+# ---------------------------------------------------------------------
+# 3. Journal dimension -> dwh.dim_journal
+# ---------------------------------------------------------------------
+dim_journal:
+  pk: nlm_unique_id
+  title_fallback: [title, medline_ta, iso_abbrev, nlm_unique_id]
+  fields:
+    nlm_unique_id: MedlineCitation/MedlineJournalInfo/NlmUniqueID
+    title: MedlineCitation/Article/Journal/Title
+    iso_abbrev: MedlineCitation/Article/Journal/ISOAbbreviation
+    medline_ta: MedlineCitation/MedlineJournalInfo/MedlineTA
+    country: MedlineCitation/MedlineJournalInfo/Country
+  issn:
+    xpath: MedlineCitation/Article/Journal/ISSN
+    attr: IssnType
+    map:
+      Electronic: issn_electronic
+      Print: issn_print
+
+# ---------------------------------------------------------------------
+# 4. Repeating sections -> dim_* + bridge_*
+# ---------------------------------------------------------------------
+authors:
+  item_xpath: MedlineCitation/Article/AuthorList/Author
+  fields:
+    last_name: LastName
+    fore_name: ForeName
+    initials: Initials
+    collective_name: CollectiveName
+  orcid:
+    xpath: Identifier
+    attr: Source
+    value: ORCID
+  affiliation_xpath: AffiliationInfo/Affiliation
+
+mesh_headings:
+  item_xpath: MedlineCitation/MeshHeadingList/MeshHeading
+  descriptor:
+    xpath: DescriptorName
+    ui_attr: UI
+    major_attr: MajorTopicYN
+  qualifier:
+    xpath: QualifierName
+    ui_attr: UI
+    major_attr: MajorTopicYN
+
+pub_types:
+  item_xpath: MedlineCitation/Article/PublicationTypeList/PublicationType
+  ui_attr: UI
+
+keywords:
+  item_xpath: MedlineCitation/KeywordList/Keyword

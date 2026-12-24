@@ -1,0 +1,31 @@
+services:
+  pyspark:
+    image: jupyter/pyspark-notebook:latest
+    container_name: pubmed
+    working_dir: /home/jovyan/work
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_HOST=host.docker.internal
+      - PYTHONPATH=/home/jovyan/work
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./:/home/jovyan/work
+      - ./jars/postgresql-42.7.15.jar:/usr/local/spark/jars/postgresql-42.7.15.jar:ro
+    ports:
+      - "8889:8888"
+      - "4040:4040"
+    command: ["sleep", "infinity"]
+
+  spark-history:
+    image: jupyter/pyspark-notebook:latest
+    container_name: pubmed_spark_history
+    environment:
+      - SPARK_NO_DAEMONIZE=true
+      - SPARK_HISTORY_OPTS=-Dspark.history.fs.logDirectory=file:///tmp/spark-events
+    volumes:
+      - ./logs/spark-events:/tmp/spark-events:ro
+    ports:
+      - "18080:18080"
+    command: ["/usr/local/spark/bin/spark-class", "org.apache.spark.deploy.history.HistoryServer"]

@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 560" width="1160" height="560" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="dotGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#E2E8F0"/>
+    </pattern>
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#E11D48"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1160" height="560" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1160" height="560" fill="url(#dotGrid)"/>
+
+  <!-- 4 vertical dashed columns -->
+  <rect x="30" y="34" width="210" height="470" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
+  <text x="135" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">01 / Đầu vào Parquet</text>
+
+  <rect x="286" y="34" width="254" height="470" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
+  <text x="413" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">02 / Đọc &amp; Kiểm định (PySpark)</text>
+
+  <rect x="586" y="34" width="246" height="470" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
+  <text x="709" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">03 / PySpark DataFrames</text>
+
+  <rect x="878" y="34" width="252" height="470" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
+  <text x="1004" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">04 / Đầu ra (Ghi)</text>
+
+  <!-- ================= COLUMN 1: PARQUET INPUTS ================= -->
+  <g transform="translate(48, 102)">
+    <rect width="174" height="68" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="87" y="29" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">Parquet batch</text>
+    <text x="87" y="48" text-anchor="middle" font-size="9.5" fill="#64748B">11 bảng từ data/staging/</text>
+  </g>
+
+  <g transform="translate(48, 414)">
+    <rect width="174" height="68" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.4"/>
+    <text x="87" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#9F1239">deletes.parquet</text>
+    <text x="87" y="48" text-anchor="middle" font-size="9.5" fill="#BE123C">pmid từ DeleteCitation</text>
+  </g>
+
+  <!-- ================= COLUMN 2: SPARK OPERATIONS ================= -->
+  <g transform="translate(308, 102)">
+    <rect width="210" height="68" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+    <text x="105" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#064E3B">read + _cast_to_contract()</text>
+    <text x="105" y="48" text-anchor="middle" font-size="9.5" fill="#047857">StructType từ contracts.yaml</text>
+  </g>
+
+  <g transform="translate(308, 310)">
+    <rect width="210" height="68" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+    <text x="105" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#064E3B">validate_dataframe()</text>
+    <text x="105" y="48" text-anchor="middle" font-size="9" fill="#047857">not null · min/max · allowed · PK</text>
+  </g>
+
+  <g transform="translate(308, 414)">
+    <rect width="210" height="68" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+    <text x="105" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#064E3B">select · dropna · distinct</text>
+    <text x="105" y="48" text-anchor="middle" font-size="9.5" fill="#047857">chuẩn hóa cột pmid cần xóa</text>
+  </g>
+
+  <!-- ================= COLUMN 3: DATAFRAMES ================= -->
+  <g transform="translate(608, 102)">
+    <rect width="202" height="68" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+    <text x="101" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#064E3B">valid_dfs (11 bảng)</text>
+    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#047857">đã khử trùng theo khóa chính</text>
+  </g>
+
+  <g transform="translate(608, 206)">
+    <rect width="202" height="68" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="101" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#1E293B">dim_date df</text>
+    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#64748B">build_dim_date() · validate</text>
+  </g>
+
+  <g transform="translate(608, 310)">
+    <rect width="202" height="68" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
+    <text x="101" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#78350F">invalid_df</text>
+    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#92400E">dòng vi phạm quy tắc DQ</text>
+  </g>
+
+  <g transform="translate(608, 414)">
+    <rect width="202" height="68" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.4"/>
+    <text x="101" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#9F1239">deletes_df</text>
+    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#BE123C">danh sách pmid duy nhất</text>
+  </g>
+
+  <!-- ================= COLUMN 4: OUTPUTS ================= -->
+  <g transform="translate(900, 102)">
+    <rect width="208" height="68" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="104" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#1E293B">staging.* (JDBC)</text>
+    <text x="104" y="48" text-anchor="middle" font-size="9.5" fill="#64748B">overwrite · batchsize=10000</text>
+  </g>
+
+  <g transform="translate(900, 206)">
+    <rect width="208" height="68" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="104" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#1E293B">staging.dim_date (JDBC)</text>
+    <text x="104" y="48" text-anchor="middle" font-size="9.5" fill="#64748B">overwrite · batchsize=10000</text>
+  </g>
+
+  <g transform="translate(900, 310)">
+    <rect width="208" height="68" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
+    <text x="104" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#78350F">data/quarantine/</text>
+    <text x="104" y="48" text-anchor="middle" font-size="9.5" fill="#92400E">ghi Parquet nếu not isEmpty()</text>
+  </g>
+
+  <g transform="translate(900, 414)">
+    <rect width="208" height="68" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.4"/>
+    <text x="104" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#9F1239">staging.deletes (JDBC)</text>
+    <text x="104" y="48" text-anchor="middle" font-size="9.5" fill="#BE123C">chỉ ghi nếu not isEmpty()</text>
+  </g>
+
+  <!-- ================= ARROWS ================= -->
+  <!-- Col 1 -> Col 2 -->
+  <line x1="222" y1="136" x2="305" y2="136" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
+  <line x1="222" y1="448" x2="305" y2="448" stroke="#E11D48" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrRose)"/>
+
+  <!-- Col 2: read + cast -> validate_dataframe -->
+  <line x1="413" y1="170" x2="413" y2="307" stroke="#0D9488" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+  <text x="405" y="242" text-anchor="end" font-size="9" fill="#0F766E">lazy DAG</text>
+
+  <!-- Col 2 -> Col 3: validate -> valid_dfs -->
+  <path d="M 518 326 H 558 V 136 H 605" fill="none" stroke="#0D9488" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+  <text x="564" y="128" font-size="9" font-weight="600" fill="#047857">hợp lệ</text>
+
+  <!-- Col 2 -> Col 3: validate -> invalid_df -->
+  <line x1="518" y1="348" x2="605" y2="348" stroke="#D97706" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrAmber)"/>
+  <text x="562" y="340" text-anchor="middle" font-size="9" fill="#B45309">lỗi DQ</text>
+
+  <!-- Col 2 -> Col 3: deletes -->
+  <line x1="518" y1="448" x2="605" y2="448" stroke="#E11D48" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrRose)"/>
+
+  <!-- Col 3: valid_dfs -> dim_date df -->
+  <line x1="709" y1="170" x2="709" y2="203" stroke="#7C3AED" stroke-width="1.5" marker-end="url(#arrPurple)"/>
+  <text x="717" y="191" font-size="9" fill="#6D28D9">3 cột ngày (fact)</text>
+
+  <!-- Col 3 -> Col 4 -->
+  <line x1="810" y1="136" x2="897" y2="136" stroke="#0D9488" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+  <line x1="810" y1="240" x2="897" y2="240" stroke="#7C3AED" stroke-width="1.5" marker-end="url(#arrPurple)"/>
+  <line x1="810" y1="344" x2="897" y2="344" stroke="#D97706" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrAmber)"/>
+  <line x1="810" y1="448" x2="897" y2="448" stroke="#E11D48" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrRose)"/>
+
+  <!-- Legend -->
+  <g transform="translate(30, 532)">
+    <text x="0" y="0" font-size="11" font-weight="700" fill="#1E293B">Chú thích:</text>
+    <rect x="68" y="-10" width="14" height="12" rx="3" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="88" y="0" font-size="10" fill="#475569">biến đổi PySpark / hợp lệ</text>
+    <rect x="234" y="-10" width="14" height="12" rx="3" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.2"/>
+    <text x="254" y="0" font-size="10" fill="#475569">Parquet / dim_date / JDBC</text>
+    <rect x="404" y="-10" width="14" height="12" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2"/>
+    <text x="424" y="0" font-size="10" fill="#475569">cách ly lỗi DQ</text>
+    <rect x="518" y="-10" width="14" height="12" rx="3" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.2"/>
+    <text x="538" y="0" font-size="10" fill="#475569">luồng DeleteCitation</text>
+  </g>
+</svg>
