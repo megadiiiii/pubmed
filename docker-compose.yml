@@ -1,6 +1,7 @@
 services:
   pyspark:
-    image: jupyter/pyspark-notebook:latest
+    build: .
+    image: pubmed-etl:1.0
     container_name: pubmed
     working_dir: /home/jovyan/work
     env_file:
@@ -12,7 +13,6 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./:/home/jovyan/work
-      - ./jars/postgresql-42.7.15.jar:/usr/local/spark/jars/postgresql-42.7.15.jar:ro
     ports:
       - "8889:8888"
       - "4040:4040"

@@ -22,16 +22,16 @@
 
   <!-- 4 vertical dashed columns -->
   <rect x="30" y="34" width="210" height="426" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="135" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">01 / Đầu vào XML.gz</text>
+  <text x="135" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">01 / XML.gz Input</text>
 
   <rect x="286" y="34" width="254" height="426" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
   <text x="413" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">02 / Streaming Parser</text>
 
   <rect x="586" y="34" width="246" height="426" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="709" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">03 / Phân nhánh &amp; Kiểm tra</text>
+  <text x="709" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">03 / Branching &amp; Check</text>
 
   <rect x="878" y="34" width="252" height="426" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="1004" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">04 / Ghi Parquet Atomic</text>
+  <text x="1004" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">04 / Atomic Parquet Write</text>
 
   <!-- Column 1: XML.gz -->
   <g transform="translate(48, 200)">
@@ -43,8 +43,8 @@
   <!-- Column 2: Streaming parser + config -->
   <g transform="translate(308, 200)">
     <rect width="210" height="72" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
-    <text x="105" y="29" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">iterparse 1 lượt</text>
-    <text x="105" y="48" text-anchor="middle" font-size="9.5" fill="#047857">elem.clear() · xóa sibling (RAM O(1))</text>
+    <text x="105" y="29" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">Single-pass iterparse</text>
+    <text x="105" y="48" text-anchor="middle" font-size="9.5" fill="#047857">elem.clear() · drop siblings (O(1))</text>
   </g>
 
   <g transform="translate(308, 344)">
@@ -57,53 +57,53 @@
   <g transform="translate(608, 102)">
     <rect width="202" height="68" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
     <text x="101" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#064E3B">PubmedArticle</text>
-    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#047857">hợp lệ → tách 11 bucket</text>
+    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#047857">valid → 11 table buckets</text>
   </g>
 
   <g transform="translate(608, 206)">
     <rect width="202" height="68" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
     <text x="101" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#78350F">bad_rows</text>
-    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#92400E">PMID thiếu hoặc sai định dạng</text>
+    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#92400E">missing or invalid PMID</text>
   </g>
 
   <g transform="translate(608, 310)">
     <rect width="202" height="68" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.4"/>
     <text x="101" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#9F1239">DeleteCitation</text>
-    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#BE123C">gom danh sách pmid cần xóa</text>
+    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#BE123C">collect PMIDs to delete</text>
   </g>
 
   <!-- Column 4: Atomic Parquet Outputs -->
   <g transform="translate(900, 102)">
     <rect width="208" height="68" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
     <text x="104" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#1E293B">data/staging/&lt;stem&gt;/</text>
-    <text x="104" y="48" text-anchor="middle" font-size="9" fill="#64748B">11 file .parquet.tmp → rename</text>
+    <text x="104" y="48" text-anchor="middle" font-size="9" fill="#64748B">11 files .parquet.tmp → rename</text>
   </g>
 
   <g transform="translate(900, 206)">
     <rect width="208" height="68" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
     <text x="104" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#78350F">data/quarantine/&lt;stem&gt;/</text>
-    <text x="104" y="48" text-anchor="middle" font-size="9" fill="#92400E">bad_records.parquet (ghi WARNING)</text>
+    <text x="104" y="48" text-anchor="middle" font-size="9" fill="#92400E">bad_records.parquet (WARNING)</text>
   </g>
 
   <g transform="translate(900, 310)">
     <rect width="208" height="68" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.4"/>
     <text x="104" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#9F1239">deletes.parquet</text>
-    <text x="104" y="48" text-anchor="middle" font-size="9" fill="#BE123C">lưu chung trong staging/&lt;stem&gt;/</text>
+    <text x="104" y="48" text-anchor="middle" font-size="9" fill="#BE123C">stored in staging/&lt;stem&gt;/</text>
   </g>
 
   <!-- Arrows -->
   <line x1="222" y1="236" x2="305" y2="236" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
   <line x1="413" y1="344" x2="413" y2="275" stroke="#64748B" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arrSlate)"/>
-  <text x="421" y="313" font-size="9" fill="#64748B">cấu hình</text>
+  <text x="421" y="313" font-size="9" fill="#64748B">config</text>
 
   <path d="M 518 214 H 556 V 136 H 605" fill="none" stroke="#0D9488" stroke-width="1.6" marker-end="url(#arrTeal)"/>
-  <text x="562" y="128" font-size="9" font-weight="600" fill="#047857">hợp lệ</text>
+  <text x="562" y="128" font-size="9" font-weight="600" fill="#047857">valid</text>
 
   <line x1="518" y1="240" x2="605" y2="240" stroke="#D97706" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrAmber)"/>
-  <text x="562" y="233" text-anchor="middle" font-size="9" fill="#B45309">lỗi</text>
+  <text x="562" y="233" text-anchor="middle" font-size="9" fill="#B45309">error</text>
 
   <path d="M 518 260 H 556 V 344 H 605" fill="none" stroke="#E11D48" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrRose)"/>
-  <text x="564" y="360" font-size="9" fill="#BE123C">xóa</text>
+  <text x="564" y="360" font-size="9" fill="#BE123C">delete</text>
 
   <line x1="810" y1="136" x2="897" y2="136" stroke="#0D9488" stroke-width="1.6" marker-end="url(#arrTeal)"/>
   <line x1="810" y1="240" x2="897" y2="240" stroke="#D97706" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrAmber)"/>
@@ -111,14 +111,14 @@
 
   <!-- Legend -->
   <g transform="translate(30, 492)">
-    <text x="0" y="0" font-size="11" font-weight="700" fill="#1E293B">Chú thích:</text>
+    <text x="0" y="0" font-size="11" font-weight="700" fill="#1E293B">Legend:</text>
     <rect x="68" y="-10" width="14" height="12" rx="3" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
-    <text x="88" y="0" font-size="10" fill="#475569">bước parse / hợp lệ</text>
-    <rect x="206" y="-10" width="14" height="12" rx="3" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.2"/>
-    <text x="226" y="0" font-size="10" fill="#475569">dữ liệu file (XML.gz / Parquet)</text>
-    <rect x="394" y="-10" width="14" height="12" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2"/>
-    <text x="414" y="0" font-size="10" fill="#475569">cách ly bản ghi lỗi</text>
-    <rect x="528" y="-10" width="14" height="12" rx="3" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.2"/>
-    <text x="548" y="0" font-size="10" fill="#475569">luồng DeleteCitation</text>
+    <text x="88" y="0" font-size="10" fill="#475569">parse / valid</text>
+    <rect x="190" y="-10" width="14" height="12" rx="3" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.2"/>
+    <text x="210" y="0" font-size="10" fill="#475569">files (XML.gz / Parquet)</text>
+    <rect x="358" y="-10" width="14" height="12" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2"/>
+    <text x="378" y="0" font-size="10" fill="#475569">invalid quarantine</text>
+    <rect x="498" y="-10" width="14" height="12" rx="3" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.2"/>
+    <text x="518" y="0" font-size="10" fill="#475569">DeleteCitation flow</text>
   </g>
 </svg>

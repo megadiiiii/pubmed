@@ -25,35 +25,35 @@
 
   <!-- 4 vertical dashed columns -->
   <rect x="30" y="34" width="210" height="470" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="135" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">01 / Đầu vào Parquet</text>
+  <text x="135" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">01 / Parquet Inputs</text>
 
   <rect x="286" y="34" width="254" height="470" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="413" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">02 / Đọc &amp; Kiểm định (PySpark)</text>
+  <text x="413" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">02 / Read &amp; Validate (PySpark)</text>
 
   <rect x="586" y="34" width="246" height="470" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
   <text x="709" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">03 / PySpark DataFrames</text>
 
   <rect x="878" y="34" width="252" height="470" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="1004" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">04 / Đầu ra (Ghi)</text>
+  <text x="1004" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">04 / Outputs (Write)</text>
 
   <!-- ================= COLUMN 1: PARQUET INPUTS ================= -->
   <g transform="translate(48, 102)">
     <rect width="174" height="68" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
     <text x="87" y="29" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">Parquet batch</text>
-    <text x="87" y="48" text-anchor="middle" font-size="9.5" fill="#64748B">11 bảng từ data/staging/</text>
+    <text x="87" y="48" text-anchor="middle" font-size="9.5" fill="#64748B">11 tables from data/staging/</text>
   </g>
 
   <g transform="translate(48, 414)">
     <rect width="174" height="68" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.4"/>
     <text x="87" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#9F1239">deletes.parquet</text>
-    <text x="87" y="48" text-anchor="middle" font-size="9.5" fill="#BE123C">pmid từ DeleteCitation</text>
+    <text x="87" y="48" text-anchor="middle" font-size="9.5" fill="#BE123C">PMIDs from DeleteCitation</text>
   </g>
 
   <!-- ================= COLUMN 2: SPARK OPERATIONS ================= -->
   <g transform="translate(308, 102)">
     <rect width="210" height="68" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
     <text x="105" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#064E3B">read + _cast_to_contract()</text>
-    <text x="105" y="48" text-anchor="middle" font-size="9.5" fill="#047857">StructType từ contracts.yaml</text>
+    <text x="105" y="48" text-anchor="middle" font-size="9.5" fill="#047857">StructType from contracts.yaml</text>
   </g>
 
   <g transform="translate(308, 310)">
@@ -65,14 +65,14 @@
   <g transform="translate(308, 414)">
     <rect width="210" height="68" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
     <text x="105" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#064E3B">select · dropna · distinct</text>
-    <text x="105" y="48" text-anchor="middle" font-size="9.5" fill="#047857">chuẩn hóa cột pmid cần xóa</text>
+    <text x="105" y="48" text-anchor="middle" font-size="9.5" fill="#047857">normalize pmid column</text>
   </g>
 
   <!-- ================= COLUMN 3: DATAFRAMES ================= -->
   <g transform="translate(608, 102)">
     <rect width="202" height="68" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
-    <text x="101" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#064E3B">valid_dfs (11 bảng)</text>
-    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#047857">đã khử trùng theo khóa chính</text>
+    <text x="101" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#064E3B">valid_dfs (11 tables)</text>
+    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#047857">deduplicated by PK</text>
   </g>
 
   <g transform="translate(608, 206)">
@@ -84,13 +84,13 @@
   <g transform="translate(608, 310)">
     <rect width="202" height="68" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
     <text x="101" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#78350F">invalid_df</text>
-    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#92400E">dòng vi phạm quy tắc DQ</text>
+    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#92400E">rows failing DQ rules</text>
   </g>
 
   <g transform="translate(608, 414)">
     <rect width="202" height="68" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.4"/>
     <text x="101" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#9F1239">deletes_df</text>
-    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#BE123C">danh sách pmid duy nhất</text>
+    <text x="101" y="48" text-anchor="middle" font-size="9.5" fill="#BE123C">distinct PMIDs to delete</text>
   </g>
 
   <!-- ================= COLUMN 4: OUTPUTS ================= -->
@@ -109,13 +109,13 @@
   <g transform="translate(900, 310)">
     <rect width="208" height="68" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
     <text x="104" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#78350F">data/quarantine/</text>
-    <text x="104" y="48" text-anchor="middle" font-size="9.5" fill="#92400E">ghi Parquet nếu not isEmpty()</text>
+    <text x="104" y="48" text-anchor="middle" font-size="9.5" fill="#92400E">write Parquet if not isEmpty()</text>
   </g>
 
   <g transform="translate(900, 414)">
     <rect width="208" height="68" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.4"/>
     <text x="104" y="29" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#9F1239">staging.deletes (JDBC)</text>
-    <text x="104" y="48" text-anchor="middle" font-size="9.5" fill="#BE123C">chỉ ghi nếu not isEmpty()</text>
+    <text x="104" y="48" text-anchor="middle" font-size="9.5" fill="#BE123C">write only if not isEmpty()</text>
   </g>
 
   <!-- ================= ARROWS ================= -->
@@ -129,18 +129,18 @@
 
   <!-- Col 2 -> Col 3: validate -> valid_dfs -->
   <path d="M 518 326 H 558 V 136 H 605" fill="none" stroke="#0D9488" stroke-width="1.6" marker-end="url(#arrTeal)"/>
-  <text x="564" y="128" font-size="9" font-weight="600" fill="#047857">hợp lệ</text>
+  <text x="564" y="128" font-size="9" font-weight="600" fill="#047857">valid</text>
 
   <!-- Col 2 -> Col 3: validate -> invalid_df -->
   <line x1="518" y1="348" x2="605" y2="348" stroke="#D97706" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrAmber)"/>
-  <text x="562" y="340" text-anchor="middle" font-size="9" fill="#B45309">lỗi DQ</text>
+  <text x="562" y="340" text-anchor="middle" font-size="9" fill="#B45309">DQ fail</text>
 
   <!-- Col 2 -> Col 3: deletes -->
   <line x1="518" y1="448" x2="605" y2="448" stroke="#E11D48" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrRose)"/>
 
   <!-- Col 3: valid_dfs -> dim_date df -->
   <line x1="709" y1="170" x2="709" y2="203" stroke="#7C3AED" stroke-width="1.5" marker-end="url(#arrPurple)"/>
-  <text x="717" y="191" font-size="9" fill="#6D28D9">3 cột ngày (fact)</text>
+  <text x="717" y="191" font-size="9" fill="#6D28D9">3 date cols (fact)</text>
 
   <!-- Col 3 -> Col 4 -->
   <line x1="810" y1="136" x2="897" y2="136" stroke="#0D9488" stroke-width="1.6" marker-end="url(#arrTeal)"/>
@@ -150,14 +150,14 @@
 
   <!-- Legend -->
   <g transform="translate(30, 532)">
-    <text x="0" y="0" font-size="11" font-weight="700" fill="#1E293B">Chú thích:</text>
+    <text x="0" y="0" font-size="11" font-weight="700" fill="#1E293B">Legend:</text>
     <rect x="68" y="-10" width="14" height="12" rx="3" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
-    <text x="88" y="0" font-size="10" fill="#475569">biến đổi PySpark / hợp lệ</text>
+    <text x="88" y="0" font-size="10" fill="#475569">PySpark transform / valid</text>
     <rect x="234" y="-10" width="14" height="12" rx="3" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.2"/>
     <text x="254" y="0" font-size="10" fill="#475569">Parquet / dim_date / JDBC</text>
     <rect x="404" y="-10" width="14" height="12" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2"/>
-    <text x="424" y="0" font-size="10" fill="#475569">cách ly lỗi DQ</text>
+    <text x="424" y="0" font-size="10" fill="#475569">DQ quarantine</text>
     <rect x="518" y="-10" width="14" height="12" rx="3" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.2"/>
-    <text x="538" y="0" font-size="10" fill="#475569">luồng DeleteCitation</text>
+    <text x="538" y="0" font-size="10" fill="#475569">DeleteCitation flow</text>
   </g>
 </svg>

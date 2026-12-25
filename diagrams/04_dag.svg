@@ -19,83 +19,83 @@
 
   <!-- 5 vertical dashed columns -->
   <rect x="28" y="34" width="180" height="320" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="118" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">01 / Chuẩn bị</text>
+  <text x="118" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">01 / Prepare</text>
 
   <rect x="236" y="34" width="188" height="320" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="330" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">02 / Trích xuất song song</text>
+  <text x="330" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">02 / Parallel Extract</text>
 
   <rect x="452" y="34" width="196" height="320" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="550" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">03 / Biến đổi</text>
+  <text x="550" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">03 / Transform</text>
 
   <rect x="676" y="34" width="224" height="320" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="788" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">04 / Nạp &amp; Hợp nhất</text>
+  <text x="788" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">04 / Load &amp; Merge</text>
 
   <rect x="928" y="34" width="204" height="320" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="1030" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">05 / Hoàn tất</text>
+  <text x="1030" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">05 / Finalize</text>
 
   <!-- Col 1 -->
   <g transform="translate(46, 108)">
     <rect width="144" height="58" rx="16" fill="#F1F5F9" stroke="#64748B" stroke-width="1.4"/>
-    <text x="72" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">Khởi tạo phiên</text>
+    <text x="72" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">Start Run</text>
     <text x="72" y="43" text-anchor="middle" font-size="9.5" fill="#475569">etl_runs</text>
   </g>
   <g transform="translate(46, 198)">
     <rect width="144" height="64" rx="8" fill="#F1F5F9" stroke="#64748B" stroke-width="1.4"/>
-    <text x="72" y="27" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">Lọc file mới</text>
+    <text x="72" y="27" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">Filter Files</text>
     <text x="72" y="44" text-anchor="middle" font-size="9" fill="#475569">full · watermark · hash</text>
   </g>
 
   <!-- Col 2: Parallel Extract -->
   <g transform="translate(256, 98)">
     <rect width="148" height="52" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
-    <text x="74" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">Trích xuất file 1</text>
+    <text x="74" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">Extract File 1</text>
     <text x="74" y="40" text-anchor="middle" font-size="9" fill="#047857">.xml.gz → Parquet</text>
   </g>
   <g transform="translate(256, 168)">
     <rect width="148" height="52" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
-    <text x="74" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">Trích xuất file 2</text>
+    <text x="74" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">Extract File 2</text>
     <text x="74" y="40" text-anchor="middle" font-size="9" fill="#047857">.xml.gz → Parquet</text>
   </g>
   <g transform="translate(256, 238)">
     <rect width="148" height="52" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
-    <text x="74" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">Trích xuất file N</text>
+    <text x="74" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">Extract File N</text>
     <text x="74" y="40" text-anchor="middle" font-size="9" fill="#047857">.xml.gz → Parquet</text>
   </g>
 
   <!-- Col 3: Transform -->
   <g transform="translate(472, 160)">
     <rect width="156" height="68" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
-    <text x="78" y="29" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">Biến đổi &amp; Kiểm định</text>
+    <text x="78" y="29" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">Transform &amp; Validate</text>
     <text x="78" y="47" text-anchor="middle" font-size="9.5" fill="#047857">PySpark · 10 file/batch</text>
   </g>
   <g transform="translate(472, 260)">
     <rect width="156" height="52" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
-    <text x="78" y="23" text-anchor="middle" font-size="11.5" font-weight="700" fill="#78350F">Cách ly lỗi</text>
-    <text x="78" y="39" text-anchor="middle" font-size="9" fill="#92400E">Dòng vi phạm DQ</text>
+    <text x="78" y="23" text-anchor="middle" font-size="11.5" font-weight="700" fill="#78350F">Quarantine</text>
+    <text x="78" y="39" text-anchor="middle" font-size="9" fill="#92400E">DQ violations</text>
   </g>
 
   <!-- Col 4: Load & Merge -->
   <g transform="translate(700, 108)">
     <rect width="176" height="64" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
-    <text x="88" y="27" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">Nạp bảng tạm</text>
+    <text x="88" y="27" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">Load Staging</text>
     <text x="88" y="45" text-anchor="middle" font-size="9.5" fill="#64748B">JDBC · UNLOGGED · ×3</text>
   </g>
   <g transform="translate(700, 206)">
     <rect width="176" height="64" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
-    <text x="88" y="27" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">Hợp nhất vào DWH</text>
-    <text x="88" y="45" text-anchor="middle" font-size="9.5" fill="#64748B">1 giao dịch · thử lại ×3</text>
+    <text x="88" y="27" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">Merge to DWH</text>
+    <text x="88" y="45" text-anchor="middle" font-size="9.5" fill="#64748B">1 txn · retry ×3</text>
   </g>
 
   <!-- Col 5: Finalize -->
   <g transform="translate(950, 108)">
     <rect width="160" height="58" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.4"/>
-    <text x="80" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">Tạo lại chỉ mục</text>
-    <text x="80" y="43" text-anchor="middle" font-size="9" fill="#64748B">cuối phiên (chế độ full)</text>
+    <text x="80" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">Rebuild Indexes</text>
+    <text x="80" y="43" text-anchor="middle" font-size="9" fill="#64748B">end of run (full mode)</text>
   </g>
   <g transform="translate(950, 198)">
     <rect width="160" height="62" rx="16" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.5"/>
-    <text x="80" y="28" text-anchor="middle" font-size="11.5" font-weight="700" fill="#164E63">Kết thúc phiên</text>
-    <text x="80" y="45" text-anchor="middle" font-size="9.5" fill="#0E7490">Nhật ký &amp; Tổng hợp</text>
+    <text x="80" y="28" text-anchor="middle" font-size="11.5" font-weight="700" fill="#164E63">Finish Run</text>
+    <text x="80" y="45" text-anchor="middle" font-size="9.5" fill="#0E7490">Logs &amp; Summary</text>
   </g>
 
   <!-- Arrows -->
@@ -117,14 +117,14 @@
 
   <!-- Legend -->
   <g transform="translate(28, 392)">
-    <text x="0" y="0" font-size="11.5" font-weight="700" fill="#1E293B">Chú thích</text>
+    <text x="0" y="0" font-size="11.5" font-weight="700" fill="#1E293B">Legend</text>
     <rect x="68" y="-11" width="16" height="14" rx="3" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
-    <text x="90" y="0" font-size="10.5" fill="#475569">tác vụ xử lý</text>
+    <text x="90" y="0" font-size="10.5" fill="#475569">compute task</text>
     <rect x="178" y="-11" width="16" height="14" rx="3" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.3"/>
-    <text x="200" y="0" font-size="10.5" fill="#475569">tác vụ DB</text>
+    <text x="200" y="0" font-size="10.5" fill="#475569">DB task</text>
     <rect x="278" y="-11" width="16" height="14" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1.3"/>
-    <text x="300" y="0" font-size="10.5" fill="#475569">cách ly lỗi</text>
+    <text x="300" y="0" font-size="10.5" fill="#475569">quarantine</text>
     <line x1="382" y1="-4" x2="414" y2="-4" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
-    <text x="424" y="0" font-size="10.5" fill="#475569">phụ thuộc thực thi (trích xuất song song, biến đổi → hợp nhất tuần tự)</text>
+    <text x="424" y="0" font-size="10.5" fill="#475569">execution dependency (parallel extract, sequential transform → merge)</text>
   </g>
 </svg>

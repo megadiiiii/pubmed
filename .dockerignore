@@ -1,0 +1,29 @@
+# Secrets & local env
+.env
+
+# Raw & intermediate data
+data/
+
+# Logs
+logs/
+
+# Git & IDE
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Docs & diagrams (optional to keep image slim)
+diagrams/
+docs/
+*.svg

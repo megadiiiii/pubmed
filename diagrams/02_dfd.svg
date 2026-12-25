@@ -22,41 +22,41 @@
 
   <!-- 4 vertical dashed columns -->
   <rect x="30" y="34" width="212" height="422" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="136" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">01 / Nguồn bên ngoài</text>
+  <text x="136" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">01 / External Source</text>
 
   <rect x="282" y="34" width="256" height="422" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="410" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">02 / Tiến trình (DFD Mức 1)</text>
+  <text x="410" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">02 / Processes (DFD Level 1)</text>
 
   <rect x="578" y="34" width="280" height="422" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="718" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">03 / Kho lưu trữ</text>
+  <text x="718" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">03 / Data Stores</text>
 
   <rect x="898" y="34" width="232" height="422" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="1014" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">04 / Đối tượng khai thác</text>
+  <text x="1014" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">04 / Consumers</text>
 
   <!-- Column 1 -->
   <g transform="translate(52, 108)">
     <rect width="168" height="72" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
     <text x="84" y="32" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#1E293B">PubMed FTP</text>
-    <text x="84" y="50" text-anchor="middle" font-size="10" fill="#64748B">Nguồn dữ liệu ngoài</text>
+    <text x="84" y="50" text-anchor="middle" font-size="10" fill="#64748B">External Data Source</text>
   </g>
 
   <!-- Column 2: Processes -->
   <g transform="translate(306, 108)">
     <rect width="208" height="72" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
-    <text x="16" y="28" font-size="12" font-weight="700" fill="#064E3B">1.0  Trích xuất XML</text>
-    <text x="16" y="48" font-size="10" fill="#047857">Đọc &amp; chuẩn hóa dữ liệu</text>
+    <text x="16" y="28" font-size="12" font-weight="700" fill="#064E3B">1.0  Extract XML</text>
+    <text x="16" y="48" font-size="10" fill="#047857">Parse &amp; normalize records</text>
   </g>
 
   <g transform="translate(306, 212)">
     <rect width="208" height="72" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
-    <text x="16" y="28" font-size="12" font-weight="700" fill="#064E3B">2.0  Biến đổi &amp; Kiểm định</text>
-    <text x="16" y="48" font-size="10" fill="#047857">Ép kiểu · Khử trùng · dim_date</text>
+    <text x="16" y="28" font-size="12" font-weight="700" fill="#064E3B">2.0  Transform &amp; Validate</text>
+    <text x="16" y="48" font-size="10" fill="#047857">Cast · Dedup · dim_date</text>
   </g>
 
   <g transform="translate(306, 316)">
     <rect width="208" height="72" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
-    <text x="16" y="28" font-size="12" font-weight="700" fill="#064E3B">3.0  Nạp &amp; Hợp nhất</text>
-    <text x="16" y="48" font-size="10" fill="#047857">Nạp tạm → gộp 1 transaction</text>
+    <text x="16" y="28" font-size="12" font-weight="700" fill="#064E3B">3.0  Load &amp; Merge</text>
+    <text x="16" y="48" font-size="10" fill="#047857">Staging → 1 atomic txn</text>
   </g>
 
   <!-- Column 3: Data Stores -->
@@ -69,13 +69,13 @@
   <g transform="translate(604, 180)">
     <rect width="228" height="64" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
     <text x="16" y="27" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#78350F">D2  Quarantine</text>
-    <text x="16" y="45" font-size="10" fill="#92400E">Dòng vi phạm DQ</text>
+    <text x="16" y="45" font-size="10" fill="#92400E">DQ violations</text>
   </g>
 
   <g transform="translate(604, 268)">
     <rect width="228" height="64" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
     <text x="16" y="27" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#1E293B">D3  dwh.*</text>
-    <text x="16" y="45" font-size="10" fill="#64748B">Star Schema (12 bảng)</text>
+    <text x="16" y="45" font-size="10" fill="#64748B">Star Schema (12 tables)</text>
   </g>
 
   <g transform="translate(604, 356)">
@@ -88,7 +88,7 @@
   <g transform="translate(924, 264)">
     <rect width="180" height="72" rx="8" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.5"/>
     <text x="90" y="32" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#164E63">Tableau BI</text>
-    <text x="90" y="50" text-anchor="middle" font-size="10" fill="#0E7490">Người dùng phân tích</text>
+    <text x="90" y="50" text-anchor="middle" font-size="10" fill="#0E7490">Analytics Users</text>
   </g>
 
   <!-- Flows -->
@@ -96,15 +96,15 @@
   <text x="261" y="136" text-anchor="middle" font-size="9" fill="#64748B">.xml.gz</text>
 
   <path d="M 514 144 H 558 V 124 H 601" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
-  <text x="558" y="118" text-anchor="middle" font-size="9" fill="#64748B">ghi</text>
+  <text x="558" y="118" text-anchor="middle" font-size="9" fill="#64748B">write</text>
 
   <path d="M 604 140 H 566 V 232 H 517" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
-  <text x="558" y="198" text-anchor="middle" font-size="9" fill="#64748B">đọc</text>
+  <text x="558" y="198" text-anchor="middle" font-size="9" fill="#64748B">read</text>
 
   <path d="M 514 248 H 558 V 212 H 601" fill="none" stroke="#D97706" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrAmber)"/>
 
   <line x1="410" y1="284" x2="410" y2="313" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrSlate)"/>
-  <text x="454" y="302" font-size="9" fill="#64748B">dữ liệu sạch</text>
+  <text x="454" y="302" font-size="9" fill="#64748B">valid data</text>
 
   <path d="M 514 342 H 558 V 300 H 601" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrSlate)"/>
   <path d="M 514 368 H 558 V 388 H 601" fill="none" stroke="#7C3AED" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrPurple)"/>
@@ -114,18 +114,18 @@
 
   <!-- Legend -->
   <g transform="translate(30, 488)">
-    <text x="0" y="0" font-size="11.5" font-weight="700" fill="#1E293B">Chú thích</text>
+    <text x="0" y="0" font-size="11.5" font-weight="700" fill="#1E293B">Legend</text>
     <rect x="0" y="14" width="16" height="14" rx="3" fill="#F1F5F9" stroke="#475569" stroke-width="1.3"/>
-    <text x="24" y="26" font-size="10.5" fill="#475569">tác nhân ngoài</text>
+    <text x="24" y="26" font-size="10.5" fill="#475569">external entity</text>
     <rect x="132" y="14" width="16" height="14" rx="4" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
-    <text x="156" y="26" font-size="10.5" fill="#475569">tiến trình</text>
+    <text x="156" y="26" font-size="10.5" fill="#475569">process</text>
     <rect x="234" y="14" width="16" height="14" rx="3" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.3"/>
-    <text x="258" y="26" font-size="10.5" fill="#475569">kho lưu trữ</text>
+    <text x="258" y="26" font-size="10.5" fill="#475569">data store</text>
     <line x1="348" y1="21" x2="382" y2="21" stroke="#0D9488" stroke-width="2" marker-end="url(#arrTeal)"/>
-    <text x="392" y="26" font-size="10.5" fill="#475569">phục vụ BI</text>
+    <text x="392" y="26" font-size="10.5" fill="#475569">BI serving</text>
     <line x1="482" y1="21" x2="516" y2="21" stroke="#D97706" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrAmber)"/>
-    <text x="526" y="26" font-size="10.5" fill="#475569">dữ liệu lỗi DQ</text>
+    <text x="526" y="26" font-size="10.5" fill="#475569">DQ errors</text>
     <line x1="636" y1="21" x2="670" y2="21" stroke="#7C3AED" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrPurple)"/>
-    <text x="680" y="26" font-size="10.5" fill="#475569">nhật ký theo dõi</text>
+    <text x="680" y="26" font-size="10.5" fill="#475569">audit log</text>
   </g>
 </svg>

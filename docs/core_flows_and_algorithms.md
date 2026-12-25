@@ -1,143 +1,118 @@
-e# Các luồng xử lý và thuật toán chính – PubMed ETL
+# Core Pipeline Flows & Algorithms – PubMed ETL
 
-> Tài liệu giải thích rõ **làm gì**, **ứng dụng vào đâu**, và **tại sao làm thế** cho từng luồng và thuật toán cốt lõi của hệ thống, kèm sơ đồ Mermaid để dễ đưa vào báo cáo và trả lời phản biện.
-
----
-
-## 1. Các luồng xử lý chính
-
-### 1.1. Luồng tổng thể đầu cuối
-
-![Luồng tổng thể hệ thống PubMed ETL](../diagrams/01_architecture.svg)
-
-- **Làm gì:** Chuyển dữ liệu y sinh dạng cây XML lồng nhau từ PubMed thành mô hình Star Schema (`6 dim + 1 fact + 1 text + 4 bridge`) để phân tích trên Tableau.
-- **Tại sao tách lớp `Python lxml → Parquet → PySpark → PostgreSQL`?**
-  - Không dùng `spark-xml` vì XML PubMed lồng sâu, nhiều thẻ lặp và có inline HTML/MathML (`<i>`, `<sup>`, `<sub>`). Python `lxml.etree.iterparse` kiểm soát RAM tốt và parse chính xác hơn.
-  - Lưu trung gian ra Parquet (nén `snappy`, dạng cột) giúp Spark đọc nhanh gấp nhiều lần XML và cho phép chạy lại Transform/Load mà không phải giải nén `.xml.gz` lại từ đầu.
+> Concise breakdown of **what each component does**, **where it is applied**, and **why it was chosen**, paired with visual SVG diagrams from `diagrams/`.
 
 ---
 
-### 1.2. Luồng điều phối & gom batch (`main.py`)
+## 1. Core Pipeline Flows
 
-![Sơ đồ điều phối và DAG pipeline](../diagrams/04_dag.svg)
+### 1.1. End-to-End Architecture Flow
 
-- **Làm gì:** Quản lý toàn bộ vòng đời 1 phiên chạy ETL từ quét file, lọc tăng dần, chạy song song Extract, gom batch, gọi Spark, quản lý index đến ghi nhận kết quả.
-- **Tại sao Extract song song nhưng Spark Load chạy tuần tự?**
-  - Extract là tác vụ nặng CPU/giải nén từng file độc lập → chạy song song 4 tiến trình tận dụng đa nhân.
-  - Load ghi vào cùng các bảng PostgreSQL đích → chạy tuần tự theo batch tránh deadlock, tranh chấp khóa và giảm số transaction phải merge.
-- **Tại sao `drop_indexes()` trước và `create_indexes()` sau khi full load?**
-  - Chèn hàng triệu dòng khi đã có 7 secondary index sẽ khiến PostgreSQL phải cập nhật B-tree liên tục. Tắt trước rồi build lại 1 lượt cuối cùng nhanh hơn rất nhiều (trong thực tế chỉ mất ~25s để build lại cả 7 index).
+![PubMed ETL System Architecture](../diagrams/01_architecture.svg)
 
----
-
-### 1.3. Luồng Extract (`engine/extract.py`, `engine/xml_parser.py`)
-
-![Luồng Extract – Streaming XML.gz sang Parquet](../diagrams/08_extract_flow.svg)
-
-- **Làm gì:** Đọc file `.xml.gz` theo luồng, bóc tách các trường theo `config/mapping.yaml`, tách bản ghi lỗi ra `quarantine`, và xuất các bảng Parquet tạm.
-- **Tại sao xử lý cả `PubmedArticle` và `DeleteCitation` trong 1 lượt?**
-  - Tránh phải giải nén và duyệt file `.xml.gz` 2 lần, giảm một nửa thời gian I/O.
-- **Tại sao dùng `mapping.yaml` thay vì viết cứng XPath trong Python?**
-  - Khi PubMed thay đổi cấu trúc XML hoặc cần lấy thêm trường mới, chỉ sửa file YAML mà không phải động vào logic parser.
+- **What it does:** Transforms nested PubMed XML biomedical records into a relational Star Schema (`6 dim + 1 fact + 1 text + 4 bridge`) ready for Tableau analytics.
+- **Why `Python lxml → Parquet → PySpark → PostgreSQL`?**
+  - Avoids `spark-xml`, which struggles with deeply nested PubMed XML and inline HTML/MathML (`<i>`, `<sup>`, `<sub>`).
+  - Intermediate columnar Parquet (`snappy`) enables fast repeated Spark reads without re-decompressing `.xml.gz` files.
 
 ---
 
-### 1.4. Luồng Transform & Kiểm định DQ (`engine/transform.py`, `utils/contract_validator.py`)
+### 1.2. Orchestration & Batching Flow (`main.py`)
 
-![Luồng biến đổi và kiểm định PySpark DataFrame](../diagrams/07_dataframe_flow.svg)
+![Pipeline Workflow / DAG](../diagrams/04_dag.svg)
 
-- **Làm gì:** Ép kiểu chuẩn hóa, kiểm tra quy tắc chất lượng dữ liệu (`not null`, `min`, `max`, `allowed`, `primary_key`), sinh bảng `dim_date` dùng chung (`role-playing dimension`) và tách riêng dòng vi phạm DQ.
-- **Tại sao lấy `contracts.yaml` làm nguồn chuẩn duy nhất (Single Source of Truth)?**
-  - Cùng 1 file định nghĩa vừa sinh `StructType` cho PySpark, vừa sinh quy tắc DQ, vừa làm danh sách bảng cho `truncate_dwh()` và `count_dwh_rows()` → không bị lệch schema giữa các module.
+- **What it does:** Manages the full run lifecycle — file discovery (`baseline` ascending → `updatefiles` ascending), incremental filtering, parallel extraction, deterministic batching, sequential Spark loading, index management, and final metadata logging.
+- **Why parallel Extract but sequential Spark Load?**
+  - File decompression and XML parsing are CPU-bound and independent → `ProcessPoolExecutor` (`4 workers`) utilizes multiple cores.
+  - Database merges target the same tables → sequential batch loading prevents lock contention and reduces merge overhead.
+- **Why `drop_indexes()` before and `create_indexes()` after full load?**
+  - Updating 7 secondary B-tree indexes row-by-row during bulk load slows writes significantly; rebuilding them once at the end takes ~25s.
 
 ---
 
-### 1.5. Luồng Load & Merge 6 bước trong 1 transaction (`engine/load.py`, `db/loader.py`)
+### 1.3. Extract Flow (`engine/extract.py`, `engine/xml_parser.py`)
 
-![Activity Diagram – Luồng Load và Merge 1 giao dịch](../diagrams/03_activity.svg)
+![Extract Flow – Streaming XML.gz to Parquet](../diagrams/08_extract_flow.svg)
+
+- **What it does:** Streams `.xml.gz` in a single pass, extracts fields defined in `config/mapping.yaml`, isolates invalid records to `data/quarantine/`, and writes Parquet outputs atomically.
+- **Why single-pass `PubmedArticle` + `DeleteCitation`?** Avoids decompressing and scanning large `.xml.gz` files twice.
+- **Why YAML-driven XPath mappings?** Schema/XPath adjustments only require editing `config/mapping.yaml` instead of parser code.
+
+---
+
+### 1.4. Transform & DQ Validation Flow (`engine/transform.py`, `utils/contract_validator.py`)
+
+![PySpark DataFrame Transformation & Validation Flow](../diagrams/07_dataframe_flow.svg)
+
+- **What it does:** Reads batched Parquet files, enforces types from `config/contracts.yaml`, splits rows into `valid_df` (deduplicated by PK) and `invalid_df` (written to `data/quarantine/` if non-empty), derives the shared `dim_date` dimension, and prepares `deletes_df`.
+- **Why `contracts.yaml` as a single source of truth?** One file drives PySpark `StructType`, DQ checks, `truncate_dwh()`, and `count_dwh_rows()`, preventing schema drift.
+
+---
+
+### 1.5. Load & Single-Transaction Merge Flow (`engine/load.py`, `db/loader.py`)
+
+![Activity Diagram – Load and Atomic Merge Flow](../diagrams/03_activity.svg)
 
 ```text
 [1. Merge 6 dim_*] → [2. Upsert fact_publications] → [3. Upsert publication_texts]
-  → [4. Cập nhật 4 bridge_*] → [5. DeleteCitation (CASCADE)] → [6. TRUNCATE staging.* + UNLOGGED]
-  → COMMIT (lỗi ở bất kỳ bước nào → ROLLBACK toàn bộ)
+  → [4. Update 4 bridge_*] → [5. DeleteCitation (CASCADE)] → [6. TRUNCATE staging.* + UNLOGGED]
+  → COMMIT (any failure triggers full ROLLBACK)
 ```
 
-- **Làm gì:** Đẩy dữ liệu qua vùng đệm `staging.*` rồi hợp nhất an toàn vào `dwh.*` theo đúng thứ tự phụ thuộc khóa ngoại.
-- **Tại sao phải gói trong 1 database transaction duy nhất?**
-  - Đảm bảo **tính nguyên tử (atomicity)**: nếu chết ở bước 4 khi nạp `bridge_pub_author`, PostgreSQL tự rollback cả bước 1–3 → `dwh.*` không bao giờ bị rơi vào trạng thái nửa vời (có bài báo nhưng thiếu tác giả).
-- **Tại sao phải có `staging.*` trung gian thay vì JDBC ghi thẳng vào `dwh.*`?**
-  - Spark JDBC chỉ mạnh ở ghi thẳng (`INSERT`/`OVERWRITE`), không hỗ trợ tốt `ON CONFLICT DO UPDATE`, điều kiện `date_revised >=`, `row_hash` và `DELETE CASCADE` phức tạp. Đẩy vào `staging.*` rồi merge bằng SQL nội bộ PostgreSQL vừa nhanh vừa an toàn hơn.
+- **What it does:** Writes DataFrames to transient `staging.*` tables via JDBC (`retry ×3`), then merges into `dwh.*` inside one atomic PostgreSQL transaction.
+- **Why one transaction?** Guarantees atomicity — if step 4 fails, steps 1–3 roll back automatically so `dwh.*` is never left half-loaded.
+- **Why `staging.*` instead of writing directly to `dwh.*`?** Spark JDBC excels at bulk appends/overwrites, whereas complex `ON CONFLICT DO UPDATE`, `date_revised` guards, `row_hash` checks, and `ON DELETE CASCADE` deletes run faster and safer inside PostgreSQL.
 
 ---
 
-## 2. Các thuật toán & kỹ thuật chính (Làm gì · Ứng dụng · Tại sao)
+## 2. Core Algorithms & Techniques
 
-### 2.1. Streaming XML (`iterparse` + giải phóng bộ nhớ)
+### 2.1. Constant-Memory XML Streaming (`iterparse` + Sibling Pruning)
+- **What:** Processes each `<PubmedArticle>` / `<DeleteCitation>` on `end` event, then calls `elem.clear()` and deletes preceding siblings.
+- **Where:** `engine/extract.py`.
+- **Why:** Prevents OOM across 4 parallel workers when parsing large baseline XML files (~30,000 articles/file), keeping RAM usage `O(1)`.
 
-- **Làm gì:** Đọc từng thẻ `<PubmedArticle>` / `<DeleteCitation>` khi sự kiện `end` xảy ra, parse xong gọi `elem.clear()` và xóa các node anh em phía trước (`elem.getprevious()`).
-- **Ứng dụng:** `engine/extract.py` khi đọc các file PubMed baseline (30.000 bài/file, sau giải nén có thể hàng trăm MB).
-- **Tại sao:** Nếu dùng `etree.parse()` nạp cả cây DOM vào RAM thì khi chạy 4 worker song song rất dễ tràn bộ nhớ (OOM). `iterparse` + xóa sibling giữ bộ nhớ ổn định **`O(1)`**.
+### 2.2. Rich-Text Extraction (`itertext()`)
+- **What:** Uses `"".join(elem.itertext())` instead of `.text`.
+- **Where:** `engine/xml_parser.py` (`ArticleTitle`, `AbstractText`, `Keyword`, `CoiStatement`, `Affiliation`).
+- **Why:** `.text` truncates content at the first inline tag (`<i>`, `<sup>`, `<sub>`, MathML); `itertext()` preserves complete text (raising `AbstractText` coverage from `65.7%` to `82.4%–86.2%`).
 
-### 2.2. Trích xuất văn bản giàu định dạng (`itertext()`)
+### 2.3. `ORCID` Normalization & Deterministic Keys
+- **What:** `normalize_orcid()` strips URL prefixes (`http://orcid.org/...`) to extract `XXXX-XXXX-XXXX-XXXX`. `make_author_key()` returns `orcid:<id>` when present, otherwise a 32-char SHA-256 hash of `[last_name, fore_name, initials, collective_name]` (lowercased and stripped). `keyword_key` follows the same SHA-256 pattern.
+- **Where:** `utils/helpers.py`.
+- **Why:** Eliminated `26,593` duplicate authors across 10 baseline files and enables parallel key generation with zero database lookups.
 
-- **Làm gì:** Dùng `"".join(elem.itertext())` thay vì `elem.text`.
-- **Ứng dụng:** Các trường y khoa thường có thẻ con HTML/MathML như `<i>`, `<sup>`, `<sub>` (`ArticleTitle`, `AbstractText`, `Keyword`, `CoiStatement`, `Affiliation`).
-- **Tại sao:** Thuộc tính `.text` chỉ lấy text trước thẻ con đầu tiên, sẽ làm **cắt cụt tên bài báo hoặc tóm tắt** (ví dụ `Study of <i>E. coli</i> infection` sẽ bị mất `E. coli infection`).
+### 2.4. `row_hash` Change Detection for Heavy Text
+- **What:** Stores SHA-256 hash of `abstract + coi_statement` on `dwh.publication_texts`; updates only when `tgt.row_hash IS DISTINCT FROM EXCLUDED.row_hash`.
+- **Where:** `engine/xml_parser.py`, `db/loader.py`.
+- **Why:** Avoids rewriting unchanged PostgreSQL TOAST payloads during incremental runs.
 
-### 2.3. Chuẩn hóa `ORCID` & sinh khóa xác định (Deterministic Key)
+### 2.5. Three-Mode Incremental Idempotency
+- **What:** `full` (reload all), `inc-watermark` (skip files `<= MAX(file_name)` marked `SUCCESS`), `inc-hash` (stream 1 MB chunks for MD5, reprocess only new or changed files).
+- **Where:** `utils/run_utils.py`, `db/connection.py`.
+- **Why:** Balances speed (`inc-watermark`) with strict content verification (`inc-hash`).
 
-- **Làm gì:**
-  - `normalize_orcid()` dùng regex trích phần chuẩn `XXXX-XXXX-XXXX-XXXX` (bỏ tiền tố `http://orcid.org/` hoặc `https://orcid.org/`).
-  - `make_author_key()`: nếu có `ORCID` → `orcid:<id>`, ngược lại băm `SHA-256` cắt 32 ký tự từ `[last_name, fore_name, initials, collective_name]` (chuẩn hóa lowercase + strip).
-  - Tương tự cho `keyword_key` (`SHA-256` cắt 32 ký tự).
-- **Ứng dụng:** Sinh khóa chính cho `dwh.dim_author` và `dwh.dim_keyword` ngay ở bước Extract.
-- **Tại sao:**
-  - Giữa file baseline và update của PubMed, định dạng `ORCID` không đồng nhất (có file kèm URL, có file chỉ có ID) → chuẩn hóa trước đã **loại bỏ được 26.593 tác giả bị trùng** trong tập mẫu 10 file baseline.
-  - Khóa băm xác định giúp chạy song song và nạp tăng dần mà **không cần tra cứu DB** để xin `AUTO_INCREMENT ID` (giảm bottleneck I/O).
+### 2.6. Deterministic Batching Over Parallel Extraction
+- **What:** Submits all extract tasks in parallel via `ProcessPoolExecutor`, but collects futures in strict `pending_paths` order instead of `as_completed()`.
+- **Where:** `main.py`.
+- **Why:** Guarantees baseline files always load before update files and produces identical `affected_rows` across repeated runs.
 
-### 2.4. So sánh nội dung bằng `row_hash` (Change Detection cho văn bản nặng)
+### 2.7. Lazy Spark DQ Validation
+- **What:** Combines all contract rules via `reduce(and_, checks)`, splits `valid_df` / `invalid_df`, and deduplicates by PK in a single Spark DAG with zero extra `.count()` calls.
+- **Where:** `utils/contract_validator.py`.
+- **Why:** Eliminates redundant Spark jobs — cutting `transform_time` from **`85.56s` to `17.55s` (-79%)**.
 
-- **Làm gì:** Băm `SHA-256` từ `abstract + coi_statement` thành cột `row_hash` trên `dwh.publication_texts`. Khi merge chỉ `UPDATE` khi `tgt.row_hash IS DISTINCT FROM EXCLUDED.row_hash`.
-- **Ứng dụng:** Bảng `publication_texts` (quan hệ 1:1 với `fact_publications`).
-- **Tại sao:** Các cột `abstract`/`coi_statement` dài (PostgreSQL lưu vào TOAST). Nếu chạy lại hoặc nhận update mà nội dung không đổi, kiểm tra `row_hash` giúp tránh ghi lại TOAST tốn kém I/O đĩa.
+### 2.8. Version-Guarded Upsert (`date_revised`)
+- **What:** Updates `dwh.fact_publications` only when `src.date_revised IS NULL OR tgt.date_revised IS NULL OR src.date_revised >= tgt.date_revised`.
+- **Where:** `db/sql_builder.py`, `db/loader.py`.
+- **Why:** Prevents older or replayed records from overwriting newer article metadata.
 
-### 2.5. Lọc nạp tăng dần 3 chế độ (Idempotency)
+### 2.9. Atomic Parquet Writes (`*.parquet.tmp` → `rename`)
+- **What:** Writes Parquet to a `.tmp` file first and renames only after the write completes cleanly.
+- **Where:** `engine/extract.py`.
+- **Why:** Avoids corrupted partial Parquet files if extraction is interrupted mid-write.
 
-- **Làm gì:**
-  - `full`: nạp lại toàn bộ file bất kể lịch sử.
-  - `inc-watermark`: bỏ qua mọi file `<= MAX(file_name)` đã `SUCCESS` trong `metadata.etl_file_log`.
-  - `inc-hash`: đọc file theo chunk 1MB tính mã `MD5`, chỉ nạp lại nếu là file mới hoặc `md5_checksum` khác DB.
-- **Ứng dụng:** `utils/run_utils.py` + `db/connection.py`.
-- **Tại sao:** Tách 2 chế độ incremental cho 2 tình huống thực tế: `inc-watermark` cực nhanh cho luồng file mới nối tiếp theo ngày; `inc-hash` chặt chẽ hơn khi cần phát hiện file cũ bị PubMed sửa lại nội dung.
-
-### 2.6. Gom batch Deterministic trên nền Extract song song
-
-- **Làm gì:** Vẫn `pool.submit()` tất cả file vào `ProcessPoolExecutor` để extract chạy song song, nhưng vòng lặp gom batch duyệt kết quả theo **đúng thứ tự `pending_paths`** thay vì `as_completed()`.
-- **Ứng dụng:** `main.py` (`run_full()`).
-- **Tại sao:** Dùng `as_completed()` khiến file update nhỏ (extract nhanh) có thể lọt vào `BATCH 1` trước file baseline lớn, đồng thời làm thay đổi tổ hợp file giữa các batch khiến `affected_rows` nhảy khác nhau mỗi lần chạy. Duyệt theo `pending_paths` vừa giữ được song song, vừa **đảm bảo baseline luôn chạy trước update** và kết quả **deterministic 100%**.
-
-### 2.7. Kiểm định DQ Lazy trong 1 DAG Spark duy nhất
-
-- **Làm gì:** Gộp toàn bộ điều kiện từ `contracts.yaml` (`isNotNull`, `min`, `max`, `allowed`) bằng `reduce(and_, checks)` rồi tách `valid_df`/`invalid_df` và `dropDuplicates(pk)` mà **không gọi `.count()`**.
-- **Ứng dụng:** `utils/contract_validator.py`.
-- **Tại sao:** Trong Spark, mỗi lệnh `.count()` kích hoạt 1 Spark job riêng đọc lại dữ liệu. Kiểm định lazy giữ toàn bộ phép lọc và khử trùng gộp chung trong 1 DAG duy nhất — giảm `transform_time` từ **`85,56s` xuống `17,55s` (-79%)**.
-
-### 2.8. Upsert bảo vệ phiên bản theo `date_revised`
-
-- **Làm gì:** Khi `pmid` đã tồn tại trong `dwh.fact_publications`, chỉ cho phép ghi đè nếu `src.date_revised IS NULL OR tgt.date_revised IS NULL OR src.date_revised >= tgt.date_revised`.
-- **Ứng dụng:** Bước 2 trong `db/loader.py` (`merge_staging_to_dwh()`).
-- **Tại sao:** Đề phòng trường hợp nạp lại file cũ hoặc file đến trễ làm mất thông tin mới nhất của bài báo.
-
-### 2.9. Ghi file Atomic (`*.parquet.tmp` → `rename`)
-
-- **Làm gì:** Luôn ghi dữ liệu Parquet ra file tạm `.parquet.tmp`, ghi hoàn tất và đóng file mới đổi tên sang `.parquet`.
-- **Ứng dụng:** `engine/extract.py` (cả file staging lẫn file quarantine).
-- **Tại sao:** Nếu tiến trình bị tắt giữa chừng (mất điện, kill container), không để lại file Parquet nửa vời/hỏng khiến bước Spark đọc sau đó bị crash.
-
-### 2.10. Trừu tượng hóa SQL đa CSDL (`SQLBuilder`)
-
-- **Làm gì:** Cô lập toàn bộ cú pháp đặc thù của từng DB vào `db/sql_builder.py`:
-  - PostgreSQL: `ON CONFLICT ... DO UPDATE`, `IS DISTINCT FROM`, `SET UNLOGGED`, `TRUNCATE ... CASCADE`.
-  - Oracle: `MERGE INTO ... USING`, `DECODE(...)`.
-- **Ứng dụng:** Toàn bộ tầng `db/loader.py`.
-- **Tại sao:** Giữ tầng `engine/` và `utils/` hoàn toàn độc lập với DB đích. Khi cần chuyển từ PostgreSQL sang Oracle, chỉ cần đổi cấu hình `db.dialect`, JDBC driver và adapter trong `db/`.
+### 2.10. Multi-Database SQL Abstraction (`SQLBuilder`)
+- **What:** Isolates dialect differences between PostgreSQL (`ON CONFLICT`, `IS DISTINCT FROM`, `UNLOGGED`, `TRUNCATE ... CASCADE`) and Oracle (`MERGE INTO`, `DECODE`).
+- **Where:** `db/sql_builder.py`.
+- **Why:** Keeps `engine/` and `utils/` completely database-agnostic.

@@ -1,112 +1,132 @@
 # PubMed ETL Pipeline
 
-Hệ thống ETL xử lý dữ liệu bài báo y sinh từ **PubMed XML (`.xml.gz`)** sang mô hình **Star Schema** trên **PostgreSQL** để phục vụ phân tích và trực quan hóa trên **Tableau**.
+An end-to-end ETL pipeline that extracts biomedical publication data from **PubMed XML (`.xml.gz`)** into a **PostgreSQL Star Schema** for downstream analytics and visualization in **Tableau**.
 
-![Kiến trúc hệ thống PubMed ETL](diagrams/01_architecture.svg)
+![PubMed ETL System Architecture](diagrams/01_architecture.svg)
 
-## Điểm nổi bật
+## Highlights
 
-- **Luồng xử lý:** `PubMed .xml.gz` → `Python lxml` → `Parquet (staging)` → `PySpark (Docker)` → `PostgreSQL (dwh.*)` → `Tableau`.
-- **Streaming `O(1)` RAM:** Duyệt `.xml.gz` bằng `lxml.etree.iterparse`, giải phóng bộ nhớ sau từng record và xử lý đồng thời `PubmedArticle` + `DeleteCitation` trong 1 lượt.
-- **Cấu hình hóa hoàn toàn:** Tham số runtime (`config/config.yaml`), ánh xạ XPath XML (`config/mapping.yaml`) và hợp đồng chất lượng dữ liệu (`config/contracts.yaml`) tách khỏi mã nguồn.
-- **Đa cơ sở dữ liệu:** Cô lập toàn bộ SQL đặc thù trong `db/sql_builder.py` (hỗ trợ PostgreSQL và sẵn sàng mở rộng sang Oracle).
-- **Idempotency & chịu lỗi:** 3 chế độ nạp (`full`, `inc-watermark`, `inc-hash`), gom batch deterministic, cách ly dòng lỗi (`quarantine`), `retry` ×3 và hợp nhất trong 1 transaction nguyên tử.
+- **Pipeline Flow:** `PubMed .xml.gz` → `Python lxml` → `Parquet (staging)` → `PySpark (Docker)` → `PostgreSQL (dwh.*)` → `Tableau`.
+- **Constant-Memory Streaming (`O(1)` RAM):** Parses `.xml.gz` files using `lxml.etree.iterparse`, clearing elements and preceding siblings after each record while handling both `PubmedArticle` and `DeleteCitation` in a single pass.
+- **Fully Config-Driven:** Runtime parameters (`config/config.yaml`), XML XPath mappings (`config/mapping.yaml`), and data quality contracts (`config/contracts.yaml`) are decoupled from code.
+- **Multi-Database Portability:** Database-specific SQL is isolated inside `db/sql_builder.py` (PostgreSQL implemented, Oracle-ready).
+- **Idempotency & Fault Tolerance:** Supports 3 load modes (`full`, `inc-watermark`, `inc-hash`), deterministic batching, quarantine for invalid records, retries (`×3`), and single-transaction atomic merges.
 
-## Công nghệ sử dụng
+## Tech Stack
 
-| Thành phần     | Công nghệ / Phiên bản                                                      |
-| -------------- | -------------------------------------------------------------------------- |
-| Parse XML      | Python `3.10+`, `lxml >= 5.2`                                              |
-| Staging file   | `pyarrow >= 16.0, < 18.0` (Parquet nén `snappy`)                           |
-| Biến đổi & DQ  | Apache Spark / PySpark `3.5.0` (`jupyter/pyspark-notebook:latest`)         |
-| Cơ sở dữ liệu  | PostgreSQL (`pubmed_etl`), `psycopg2-binary >= 2.9`, JDBC `42.7.15`        |
-| Cấu hình & log | `PyYAML >= 6.0`, `python-dotenv >= 1.0`, `logging` (`RotatingFileHandler`) |
-| Trực quan hóa  | Tableau                                                                    |
-| Giám sát       | Spark UI (`:4040`) & Spark History Server (`:18080`)                       |
+| Component | Technology / Version |
+|---|---|
+| XML Parsing | Python `3.10+`, `lxml >= 5.2` |
+| File Staging | `pyarrow >= 16.0, < 18.0` (Parquet with `snappy` compression) |
+| Transform & DQ | Apache Spark / PySpark `3.5.0` (`jupyter/pyspark-notebook:latest`) |
+| Database | PostgreSQL (`pubmed_etl`), `psycopg2-binary >= 2.9`, JDBC `42.7.15` |
+| Config & Logging | `PyYAML >= 6.0`, `python-dotenv >= 1.0`, `logging` (`RotatingFileHandler`) |
+| Visualization | Tableau |
+| Monitoring | Spark UI (`:4040`) & Spark History Server (`:18080`) |
 
-## Cấu trúc thư mục
+## Project Structure
 
 ```text
 pubmed/
-├── config/               # Cấu hình hệ thống, ánh xạ XML và hợp đồng dữ liệu (DQ)
-├── db/                   # Định nghĩa schema, kết nối, sinh SQL và merge vào DWH
-├── engine/               # Lõi ETL: trích xuất XML → Parquet, biến đổi PySpark và nạp JDBC
-├── utils/                # Tiện ích dùng chung: kiểm định DQ, retry, logging, quản lý batch
-├── data/                 # Dữ liệu nguồn (baseline/update), staging Parquet và dữ liệu lỗi
-├── jars/                 # Driver JDBC kết nối PostgreSQL cho PySpark
-├── logs/                 # Nhật ký chạy pipeline và dữ liệu Spark History Server
-├── diagrams/             # Các sơ đồ thiết kế kiến trúc và luồng dữ liệu (.svg)
-├── docs/                 # Báo cáo khảo sát dữ liệu, kiểm thử và thuật toán
-├── main.py               # Điểm khởi chạy CLI và điều phối luồng ETL
-├── scout.py              # Script khảo sát nhanh cấu trúc file XML PubMed
-├── docker-compose.yml    # Cấu hình container chạy PySpark và Spark History Server
-├── requirements.txt      # Danh sách thư viện Python phụ thuộc
-└── .env.example          # Mẫu biến môi trường kết nối DB
+├── config/               # Runtime config, XML XPath mappings, and DQ contracts
+├── db/                   # Schema DDL, connection layer, SQL builder, and DWH loader
+├── engine/               # Core ETL: XML → Parquet extract, PySpark transform, JDBC load
+├── utils/                # Shared helpers: DQ validation, retry, logging, batch utils
+├── data/                 # Source data (baseline/update), staging Parquet, and quarantine
+├── jars/                 # PostgreSQL JDBC driver for PySpark
+├── logs/                 # Pipeline logs and Spark History Server event logs
+├── diagrams/             # Architecture and data-flow diagrams (.svg)
+├── docs/                 # Data profiling, testing, and algorithm documentation
+├── main.py               # CLI entrypoint and pipeline orchestrator
+├── scout.py              # Quick profiling script for PubMed XML files
+├── docker-compose.yml    # Container setup for PySpark and Spark History Server
+├── Dockerfile            # Self-contained image with code, Python deps, and JDBC JAR
+├── .dockerignore         # Excludes .env, data/, and logs/ from Docker build context
+├── requirements.txt      # Python dependencies
+└── .env.example          # Environment variable template for DB connection
 ```
 
-## Hướng dẫn chạy nhanh
+## Quick Start
 
-### 1. Chuẩn bị môi trường
+### 1. Prepare Environment & Data
 
 ```bash
+# Create .env from template (update PostgreSQL credentials; never commit .env)
 cp .env.example .env
-# Cập nhật thông tin PostgreSQL trong file .env
+
+# Create empty directory structure and download PostgreSQL JDBC driver
+mkdir -p data/baseline data/updatefiles data/staging data/quarantine jars logs/spark-events
+curl -L -o jars/postgresql-42.7.15.jar https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar
 ```
 
-Đặt các file nguồn PubMed vào:
+Download sample `.xml.gz` files from **NCBI PubMed FTP** (keep files compressed; no manual extraction required):
 
-- `data/baseline/` (file gốc, luôn chạy trước)
-- `data/updatefiles/` (file cập nhật, chạy sau theo thứ tự tăng dần)
+- **Baseline:** `https://ftp.ncbi.nlm.nih.gov/pubmed/baseline/` → `data/baseline/` *(e.g., `pubmed26n1323.xml.gz` .. `pubmed26n1332.xml.gz`)*.
+- **Updatefiles:** `https://ftp.ncbi.nlm.nih.gov/pubmed/updatefiles/` → `data/updatefiles/` *(e.g., `pubmed26n1333.xml.gz`, `pubmed26n1334.xml.gz`)*.
 
-### 2. Khởi chạy Docker
+> Files are always processed in strict ascending order: `data/baseline/` first, then `data/updatefiles/`. `jars/*.jar`, `data/`, `logs/`, and `.env` are excluded via `.gitignore` / `.dockerignore`.
+
+### 2. Start Docker (Choose Option A or B)
+
+**Option A – From GitHub (Docker Compose):**
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 docker exec -it pubmed bash
 ```
 
-Cài đặt thư viện Python trong container (nếu chưa có):
+**Option B – Pull Directly from Docker Hub** *(does not include `.env` or source data)*:
 
 ```bash
-pip install -r requirements.txt
+docker pull <username>/pubmed-etl:1.0
+docker run -it --rm \
+  --env-file .env \
+  -e POSTGRES_HOST=host.docker.internal \
+  --add-host=host.docker.internal:host-gateway \
+  -v "$(pwd)/data:/home/jovyan/work/data" \
+  -v "$(pwd)/logs:/home/jovyan/work/logs" \
+  -p 4040:4040 \
+  <username>/pubmed-etl:1.0 bash
 ```
 
-### 3. Khởi tạo schema (chỉ chạy lần đầu)
+*(Python dependencies from `requirements.txt`, source code, and `postgresql-42.7.15.jar` are pre-packaged in the image via `Dockerfile`.)*
 
-Chạy file `db/schema.sql` trên database `pubmed_etl` (PostgreSQL) để tạo 3 schema: `metadata`, `staging`, `dwh` (6 bảng `dim_*`, `fact_publications`, `publication_texts`, 4 bảng `bridge_*`).
+### 3. Initialize Schema (First Run Only)
 
-### 4. Chạy pipeline
+Execute `db/schema.sql` against the `pubmed_etl` PostgreSQL database to create 3 schemas: `metadata`, `staging`, and `dwh` (6 `dim_*` tables, `fact_publications`, `publication_texts`, and 4 `bridge_*` tables).
+
+### 4. Run the Pipeline
 
 ```bash
-# Nạp toàn bộ (full load, tự drop/tạo lại secondary index & truncate dwh khi target=all)
+# Full load (auto-drops/rebuilds secondary indexes and truncates dwh.* when target=all)
 spark-submit --driver-memory 4g main.py --mode full --target all
 
-# Nạp tăng dần theo tên file (watermark - mặc định, nhanh nhất)
+# Incremental by filename watermark (default, fastest)
 spark-submit --driver-memory 4g main.py --mode inc-watermark --target all
 
-# Nạp tăng dần theo mã băm MD5 (phát hiện file cũ bị thay đổi nội dung)
+# Incremental by MD5 checksum (detects modified historical files)
 spark-submit --driver-memory 4g main.py --mode inc-hash --target all
 
-# Chạy thử 1 file đơn lẻ
+# Run a single file
 spark-submit --driver-memory 4g main.py --mode inc-watermark --file data/updatefiles/pubmed26n1334.xml.gz
 ```
 
-## Kết quả & Hiệu năng
+## Results & Performance
 
-- **Dữ liệu đã kiểm thử:** 12 file (10 baseline + 2 update) → **`334.989`** bài báo, **`8.152.282`** bản ghi thực tế trong `dwh.*`.
-- **Kiểm thử:** **9/9 kịch bản (TC01–TC09) PASS** — xem chi tiết tại [docs/test_report.md](docs/test_report.md).
-- **Tối ưu hiệu năng** (10 file baseline, `300.000` bài):
+- **Tested Dataset:** 12 files (10 baseline + 2 update) → **`334,989`** articles, **`8,152,282`** live rows in `dwh.*`.
+- **Testing:** **9/9 test cases (TC01–TC09) PASSED** — see [docs/test_report.md](docs/test_report.md).
+- **Performance Optimization** (10 baseline files, `300,000` articles):
 
-| Chỉ số           | Trước tối ưu     | Sau tối ưu       | Cải thiện |
-| ---------------- | ---------------- | ---------------- | --------- |
-| `transform_time` | `85.56s`         | `17.55s`         | **-79%**  |
-| `load_time`      | `777.56s`        | `450.21s`        | **-42%**  |
-| `total_time`     | `1.007.24s`      | `659.29s`        | **-35%**  |
-| `throughput`     | `298 articles/s` | `455 articles/s` | **+53%**  |
+| Metric | Before Optimization | After Optimization | Improvement |
+|---|---|---|---|
+| `transform_time` | `85.56s` | `17.55s` | **-79%** |
+| `load_time` | `777.56s` | `450.21s` | **-42%** |
+| `total_time` | `1,007.24s` | `659.29s` | **-35%** |
+| `throughput` | `298 articles/s` | `455 articles/s` | **+53%** |
 
-## Tài liệu liên quan
+## Documentation
 
-- [Các luồng xử lý & thuật toán chính](docs/core_flows_and_algorithms.md)
-- [Hướng dẫn & báo cáo kiểm thử (TC01–TC09)](docs/test_report.md)
-- [Báo cáo khảo sát dữ liệu mẫu (scout)](docs/scout_report.md)
-- Bộ sơ đồ thiết kế trong [diagrams/](diagrams/): kiến trúc (`01`), DFD (`02`), activity (`03`), DAG (`04`), ERD (`05`), data lineage (`06`), PySpark DataFrame (`07`), extract (`08`).
+- [Core Flows & Algorithms](docs/core_flows_and_algorithms.md)
+- [Testing Guide & Report (TC01–TC09)](docs/test_report.md)
+- [Source Data Profiling Report (scout)](docs/scout_report.md)
+- Design diagrams in [diagrams/](diagrams/): Architecture (`01`), DFD (`02`), Activity (`03`), DAG (`04`), ERD (`05`), Data Lineage (`06`), PySpark DataFrame (`07`), Extract Flow (`08`).

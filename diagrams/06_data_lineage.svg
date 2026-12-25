@@ -26,19 +26,19 @@
   <!-- ================= 4 VERTICAL DASHED COLUMNS ================= -->
   <!-- Column 1: 01 / Source -->
   <rect x="30" y="34" width="232" height="546" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="146" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">01 / Dữ liệu nguồn</text>
+  <text x="146" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">01 / Source Data</text>
 
   <!-- Column 2: 02 / Transform -->
   <rect x="316" y="34" width="232" height="546" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="432" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">02 / Phép biến đổi</text>
+  <text x="432" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">02 / Transformations</text>
 
   <!-- Column 3: 03 / DWH Tables -->
   <rect x="602" y="34" width="248" height="546" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="726" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">03 / Bảng đích (PostgreSQL)</text>
+  <text x="726" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">03 / Target Tables (PostgreSQL)</text>
 
   <!-- Column 4: 04 / Consumers -->
   <rect x="904" y="34" width="226" height="546" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,5"/>
-  <text x="1017" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">04 / Khai thác &amp; Sử dụng</text>
+  <text x="1017" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">04 / Consumers</text>
 
   <!-- ================= COLUMN 1: SOURCE CARDS (Purple / Rose) ================= -->
   <!-- Source 1: PubmedArticle core -->
@@ -66,31 +66,31 @@
   <g transform="translate(52, 444)">
     <rect width="188" height="68" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
     <text x="18" y="30" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#1E293B">DeleteCitation</text>
-    <text x="18" y="48" font-size="10.5" fill="#BE123C">PMID cần xóa (updatefiles)</text>
+    <text x="18" y="48" font-size="10.5" fill="#BE123C">PMIDs to delete (updatefiles)</text>
   </g>
 
   <!-- ================= COLUMN 2: TRANSFORM JOBS (Green) ================= -->
   <g transform="translate(338, 134)">
     <rect width="188" height="72" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
-    <text x="18" y="31" font-size="12" font-weight="700" fill="#064E3B">Trích xuất &amp; Ép kiểu</text>
-    <text x="18" y="49" font-size="10.5" fill="#047857">làm sạch · YYYYMMDD · lọc trùng</text>
+    <text x="18" y="31" font-size="12" font-weight="700" fill="#064E3B">Extract &amp; Cast</text>
+    <text x="18" y="49" font-size="10.5" fill="#047857">clean · YYYYMMDD · dedup</text>
   </g>
 
   <g transform="translate(338, 232)">
     <rect width="188" height="68" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
-    <text x="18" y="30" font-size="12" font-weight="700" fill="#064E3B">Băm văn bản</text>
+    <text x="18" y="30" font-size="12" font-weight="700" fill="#064E3B">Hash Long Text</text>
     <text x="18" y="48" font-size="10.5" fill="#047857">itertext() · SHA-256</text>
   </g>
 
   <g transform="translate(338, 326)">
     <rect width="188" height="72" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
-    <text x="18" y="31" font-size="12" font-weight="700" fill="#064E3B">Tách Dim &amp; Bridge</text>
-    <text x="18" y="49" font-size="10.5" fill="#047857">tạo author_key, keyword_key</text>
+    <text x="18" y="31" font-size="12" font-weight="700" fill="#064E3B">Split Dim &amp; Bridge</text>
+    <text x="18" y="49" font-size="10.5" fill="#047857">author_key · keyword_key</text>
   </g>
 
   <g transform="translate(338, 444)">
     <rect width="188" height="68" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
-    <text x="18" y="30" font-size="12" font-weight="700" fill="#064E3B">Đồng bộ xóa bài</text>
+    <text x="18" y="30" font-size="12" font-weight="700" fill="#064E3B">Sync Deletions</text>
     <text x="18" y="48" font-size="10.5" fill="#047857">ON DELETE CASCADE</text>
   </g>
 
@@ -98,13 +98,13 @@
   <g transform="translate(626, 86)">
     <rect width="200" height="64" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
     <text x="18" y="29" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#1E293B">dim_date</text>
-    <text x="18" y="46" font-size="10" fill="#64748B">bảng dim (YYYYMMDD)</text>
+    <text x="18" y="46" font-size="10" fill="#64748B">dim table (YYYYMMDD)</text>
   </g>
 
   <g transform="translate(626, 168)">
     <rect width="200" height="64" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
     <text x="18" y="29" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#1E293B">fact_publications</text>
-    <text x="18" y="46" font-size="10" fill="#64748B">bảng fact (1 dòng / pmid)</text>
+    <text x="18" y="46" font-size="10" fill="#64748B">fact table (1 row / pmid)</text>
   </g>
 
   <g transform="translate(626, 250)">
@@ -116,7 +116,7 @@
   <g transform="translate(626, 332)">
     <rect width="200" height="64" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
     <text x="18" y="29" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#1E293B">dim_* &amp; bridge_*</text>
-    <text x="18" y="46" font-size="10" fill="#64748B">5 dim · 4 bridge (N–N)</text>
+    <text x="18" y="46" font-size="10" fill="#64748B">5 dim · 4 bridge (M:N)</text>
   </g>
 
   <!-- Quarantine / Audit -->
@@ -129,82 +129,82 @@
   <!-- ================= COLUMN 4: CONSUMERS (Amber / Teal) ================= -->
   <g transform="translate(926, 134)">
     <rect width="182" height="72" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
-    <text x="18" y="31" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#78350F">Xu hướng &amp; KPI</text>
-    <text x="18" y="49" font-size="10.5" fill="#92400E">Tableau · theo năm/tạp chí</text>
+    <text x="18" y="31" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#78350F">Trends &amp; KPIs</text>
+    <text x="18" y="49" font-size="10.5" fill="#92400E">Tableau · year / journal</text>
   </g>
 
   <g transform="translate(926, 280)">
     <rect width="182" height="72" rx="8" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.5"/>
-    <text x="18" y="31" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#164E63">Phân tích chủ đề</text>
-    <text x="18" y="49" font-size="10.5" fill="#0E7490">Tableau · MeSH &amp; Tác giả</text>
+    <text x="18" y="31" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#164E63">Topic Analysis</text>
+    <text x="18" y="49" font-size="10.5" fill="#0E7490">Tableau · MeSH &amp; Authors</text>
   </g>
 
   <g transform="translate(926, 444)">
     <rect width="182" height="68" rx="8" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
-    <text x="18" y="30" font-size="12" font-weight="700" fill="#1E293B">Giám sát ETL</text>
-    <text x="18" y="48" font-size="10" fill="#475569">Đối soát · Thử lại · Chạy bù</text>
+    <text x="18" y="30" font-size="12" font-weight="700" fill="#1E293B">ETL Monitoring</text>
+    <text x="18" y="48" font-size="10" fill="#475569">Audit · Retry · Backfill</text>
   </g>
 
   <!-- ================= CONNECTORS ================= -->
   <path d="M 240 126 H 290 V 170 H 335" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
-  <text x="288" y="120" text-anchor="middle" font-size="9" fill="#64748B">đầu vào</text>
+  <text x="288" y="120" text-anchor="middle" font-size="9" fill="#64748B">input</text>
 
   <path d="M 240 238 H 290 V 266 H 335" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
-  <text x="288" y="232" text-anchor="middle" font-size="9" fill="#64748B">đầu vào</text>
+  <text x="288" y="232" text-anchor="middle" font-size="9" fill="#64748B">input</text>
 
   <path d="M 240 350 H 290 V 362 H 335" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
-  <text x="288" y="344" text-anchor="middle" font-size="9" fill="#64748B">đầu vào</text>
+  <text x="288" y="344" text-anchor="middle" font-size="9" fill="#64748B">input</text>
 
   <line x1="240" y1="478" x2="335" y2="478" stroke="#E11D48" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrRose)"/>
-  <text x="288" y="470" text-anchor="middle" font-size="9" fill="#BE123C">xóa bài</text>
+  <text x="288" y="470" text-anchor="middle" font-size="9" fill="#BE123C">delete</text>
 
   <path d="M 526 154 H 574 V 118 H 623" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
-  <text x="574" y="112" text-anchor="middle" font-size="9" fill="#64748B">sinh ra</text>
+  <text x="574" y="112" text-anchor="middle" font-size="9" fill="#64748B">derives</text>
 
   <path d="M 526 184 H 574 V 200 H 623" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
-  <text x="574" y="178" text-anchor="middle" font-size="9" fill="#64748B">cập nhật</text>
+  <text x="574" y="178" text-anchor="middle" font-size="9" fill="#64748B">upserts</text>
 
   <path d="M 526 266 H 574 V 282 H 623" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
-  <text x="574" y="260" text-anchor="middle" font-size="9" fill="#64748B">kiểm hash</text>
+  <text x="574" y="260" text-anchor="middle" font-size="9" fill="#64748B">hash check</text>
 
   <line x1="526" y1="362" x2="623" y2="362" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
-  <text x="574" y="355" text-anchor="middle" font-size="9" fill="#64748B">ghi bảng</text>
+  <text x="574" y="355" text-anchor="middle" font-size="9" fill="#64748B">writes</text>
 
   <path d="M 526 462 H 584 V 216 H 623" fill="none" stroke="#E11D48" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrRose)"/>
 
   <line x1="526" y1="484" x2="623" y2="484" stroke="#7C3AED" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrPurple)"/>
-  <text x="574" y="499" text-anchor="middle" font-size="9" fill="#7C3AED">ghi nhận</text>
+  <text x="574" y="499" text-anchor="middle" font-size="9" fill="#7C3AED">logs</text>
 
   <path d="M 826 118 H 878 V 158 H 923" fill="none" stroke="#0D9488" stroke-width="1.8" marker-end="url(#arrTeal)"/>
   <path d="M 826 200 H 878 V 180 H 923" fill="none" stroke="#0D9488" stroke-width="1.8" marker-end="url(#arrTeal)"/>
-  <text x="854" y="109" text-anchor="middle" font-size="9" fill="#0D9488">cấp dữ liệu</text>
+  <text x="854" y="109" text-anchor="middle" font-size="9" fill="#0D9488">feeds</text>
 
   <path d="M 826 282 H 878 V 306 H 923" fill="none" stroke="#0D9488" stroke-width="1.8" marker-end="url(#arrTeal)"/>
   <path d="M 826 362 H 878 V 328 H 923" fill="none" stroke="#0D9488" stroke-width="1.8" marker-end="url(#arrTeal)"/>
-  <text x="854" y="273" text-anchor="middle" font-size="9" fill="#0D9488">cấp dữ liệu</text>
+  <text x="854" y="273" text-anchor="middle" font-size="9" fill="#0D9488">feeds</text>
 
   <line x1="826" y1="478" x2="923" y2="478" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
 
   <!-- ================= LEGEND ================= -->
   <g transform="translate(30, 608)">
-    <text x="0" y="0" font-size="11.5" font-weight="700" fill="#1E293B">Chú thích</text>
+    <text x="0" y="0" font-size="11.5" font-weight="700" fill="#1E293B">Legend</text>
 
     <line x1="0" y1="22" x2="36" y2="22" stroke="#0D9488" stroke-width="2" marker-end="url(#arrTeal)"/>
-    <text x="46" y="26" font-size="10.5" fill="#475569">dữ liệu chính</text>
+    <text x="46" y="26" font-size="10.5" fill="#475569">primary data</text>
 
     <line x1="150" y1="22" x2="186" y2="22" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrSlate)"/>
-    <text x="196" y="26" font-size="10.5" fill="#475569">luồng dữ liệu</text>
+    <text x="196" y="26" font-size="10.5" fill="#475569">data flow</text>
 
     <line x1="296" y1="22" x2="332" y2="22" stroke="#7C3AED" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrPurple)"/>
-    <text x="342" y="26" font-size="10.5" fill="#475569">nhật ký / giám sát</text>
+    <text x="342" y="26" font-size="10.5" fill="#475569">audit / logs</text>
 
     <line x1="476" y1="22" x2="512" y2="22" stroke="#E11D48" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrRose)"/>
-    <text x="522" y="26" font-size="10.5" fill="#475569">xóa theo CASCADE</text>
+    <text x="522" y="26" font-size="10.5" fill="#475569">CASCADE delete</text>
 
     <rect x="630" y="14" width="16" height="14" rx="3" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.3"/>
-    <text x="654" y="26" font-size="10.5" fill="#475569">nguồn / bảng</text>
+    <text x="654" y="26" font-size="10.5" fill="#475569">source / table</text>
 
     <rect x="764" y="14" width="16" height="14" rx="3" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
-    <text x="788" y="26" font-size="10.5" fill="#475569">bước biến đổi</text>
+    <text x="788" y="26" font-size="10.5" fill="#475569">transform step</text>
   </g>
 </svg>
